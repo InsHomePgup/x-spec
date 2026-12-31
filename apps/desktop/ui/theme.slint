@@ -1,0 +1,60 @@
+export global Theme {
+    in-out property <bool> dark: false;
+    in-out property <int> brand-index: 0; // 0: xray-blue, 1: graphite-lens, 2: silicon-teal, 3: pure-mono
+
+    out property <color> bg: dark ? #0c0e12 : #f8f9fb;
+    out property <color> surface: dark ? #13161c : #ffffff;
+    out property <color> surface-muted: dark ? #1b1f27 : #f2f4f7;
+    out property <color> border: dark ? #252a35 : #e4e7ec;
+    out property <color> border-subtle: dark ? #1b2029 : #edf0f4;
+
+    out property <color> text: dark ? #f3f5f8 : #101828;
+    out property <color> text-secondary: dark ? #a7b0be : #475467;
+    out property <color> text-muted: dark ? #757f90 : #667085;
+
+    out property <color> accent:
+        brand-index == 0 ? (dark ? #38bdf8 : #0284c7) :
+        brand-index == 1 ? (dark ? #e2e8f0 : #1e293b) :
+        brand-index == 2 ? (dark ? #2dd4bf : #0f766e) :
+                           (dark ? #f4f4f5 : #18181b);
+
+    out property <color> accent-soft:
+        brand-index == 0 ? (dark ? #0c2638 : #f0f9ff) :
+        brand-index == 1 ? (dark ? #1e2430 : #f1f5f9) :
+        brand-index == 2 ? (dark ? #0c2926 : #f0fdfa) :
+                           (dark ? #202226 : #f4f4f5);
+
+    out property <color> accent-border:
+        brand-index == 0 ? (dark ? #1e4b6b : #bae6fd) :
+        brand-index == 1 ? (dark ? #3d4859 : #cbd5e1) :
+        brand-index == 2 ? (dark ? #1c554e : #99f6e4) :
+                           (dark ? #3c3f46 : #d4d4d8);
+
+    out property <color> on-accent:
+        (dark && (brand-index == 1 || brand-index == 3)) ? #0f172a : #ffffff;
+
+    out property <color> emerald: dark ? #34d399 : #059669;
+    out property <color> emerald-soft: dark ? #0d261f : #ecfdf5;
+    out property <color> emerald-border: dark ? #1d5141 : #a7f3d0;
+
+    out property <color> amber: dark ? #fbbf24 : #d97706;
+    out property <color> amber-soft: dark ? #291f0c : #fffbeb;
+    out property <color> amber-border: dark ? #5c4314 : #fde68a;
+
+    out property <color> rose: dark ? #fb7185 : #e11d48;
+    out property <color> rose-soft: dark ? #2c1219 : #fff1f2;
+    out property <color> rose-border: dark ? #5e2231 : #fecdd3;
+
+    out property <image> icon-0: @image-url("../assets/icons/icon-xray-blue.png");
+    out property <image> icon-1: @image-url("../assets/icons/icon-graphite-lens.png");
+    out property <image> icon-2: @image-url("../assets/icons/icon-silicon-teal.png");
+    out property <image> icon-3: @image-url("../assets/icons/icon-pure-mono.png");
+
+    out property <image> app-icon:
+        brand-index == 0 ? icon-0 :
+        brand-index == 1 ? icon-1 :
+        brand-index == 2 ? icon-2 : icon-3;
+
+    out property <string> font-ui: "Microsoft YaHei UI";
+    out property <string> font-mono: "Consolas";
+}

@@ -1,0 +1,282 @@
+import { Theme } from "../theme.slint";
+import { BenchSubItem, WorkloadItem } from "../types.slint";
+import { XButton, XCard, XPill, XProgressBar } from "../components.slint";
+
+export component BenchmarkPage inherits VerticalLayout {
+    in property <string> total-score-text: "--";
+    in property <string> tier-text: "";
+    in property <int> tier-tone: 0; // 0: accent, 1: emerald, 2: amber
+    in property <string> positioning: "点击开始测试，执行真实 CPU / 内存 / 硬盘 X-Score v1 快测";
+    in property <string> breakdown: "基准线 10,000（i5-13400 + RTX 4060）· 0.7×算术 + 0.3×几何";
+    in property <bool> has-result: false;
+    in property <bool> running: false;
+    in property <float> progress: 0.0;
+    in property <string> stage-text: "";
+    in property <[BenchSubItem]> sub-scores: [];
+    in property <[WorkloadItem]> workloads: [];
+
+    callback run-benchmark();
+    callback open-formula();
+    callback copy-report();
+
+    spacing: 12px;
+    alignment: start;
+
+    // Hero Score Card
+    XCard {
+        vertical-stretch: 0;
+        VerticalLayout {
+            padding: 15px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                spacing: 14px;
+
+                Rectangle {
+                    width: 118px;
+                    height: 62px;
+                    horizontal-stretch: 0;
+                    border-radius: 12px;
+                    background: Theme.accent-soft;
+                    border-width: 1px;
+                    border-color: Theme.accent-border;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 3px;
+                        Text {
+                            text: root.total-score-text;
+                            color: Theme.accent;
+                            font-size: 22px;
+                            font-weight: 600;
+                            font-family: Theme.font-mono;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            text: "X-Score v1";
+                            color: Theme.text-muted;
+                            font-size: 10px;
+                            font-family: Theme.font-mono;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    min-width: 0px;
+                    alignment: center;
+                    spacing: 4px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text {
+                            text: "30 秒轻量快速跑分";
+                            color: Theme.text;
+                            font-size: 14.5px;
+                            font-weight: 600;
+                            font-family: Theme.font-ui;
+                            vertical-alignment: center;
+                        }
+                        if root.has-result : XPill {
+                            text: root.tier-text;
+                            bg: root.tier-tone == 0 ? Theme.accent-soft : (root.tier-tone == 1 ? Theme.emerald-soft : Theme.amber-soft);
+                            fg: root.tier-tone == 0 ? Theme.accent : (root.tier-tone == 1 ? Theme.emerald : Theme.amber);
+                            bd: root.tier-tone == 0 ? Theme.accent-border : (root.tier-tone == 1 ? Theme.emerald-border : Theme.amber-border);
+                            mono: true;
+                        }
+                    }
+                    Text {
+                        text: root.positioning;
+                        color: Theme.text-secondary;
+                        font-size: 12px;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.running ? root.stage-text : root.breakdown;
+                        color: root.running ? Theme.accent : Theme.text-muted;
+                        font-size: 11px;
+                        overflow: elide;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        XButton {
+                            text: "算法";
+                            h: 32px;
+                            clicked => { root.open-formula(); }
+                        }
+                        if root.has-result : XButton {
+                            text: "复制战绩";
+                            h: 32px;
+                            clicked => { root.copy-report(); }
+                        }
+                        XButton {
+                            text: root.running ? "测试中…" : (root.has-result ? "重新跑分" : "开始跑分");
+                            primary: true;
+                            enabled: !root.running;
+                            h: 32px;
+                            clicked => { root.run-benchmark(); }
+                        }
+                    }
+                }
+            }
+
+            if root.running : XProgressBar {
+                value: root.progress;
+                bar-height: 6px;
+            }
+        }
+    }
+
+    Text {
+        text: "分项得分、权重与物理指标";
+        color: Theme.text-secondary;
+        font-size: 12px;
+        font-weight: 600;
+        vertical-stretch: 0;
+    }
+
+    HorizontalLayout {
+        spacing: 10px;
+        vertical-stretch: 0;
+
+        for item in root.sub-scores : XCard {
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            min-width: 0px;
+            height: 146px;
+
+            VerticalLayout {
+                padding: 12px;
+                spacing: 0px;
+
+                HorizontalLayout {
+                    height: 18px;
+                    Text {
+                        text: item.label;
+                        color: Theme.text-muted;
+                        font-size: 11px;
+                        font-weight: 500;
+                        horizontal-stretch: 1;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    XPill {
+                        text: item.weight;
+                        bg: Theme.surface-muted;
+                        fg: Theme.text-muted;
+                        font-size: 9.5px;
+                        mono: true;
+                    }
+                }
+
+                Rectangle { height: 7px; }
+                Text {
+                    text: item.score-text;
+                    color: item.tier-tone == 0 ? Theme.accent : (item.tier-tone == 1 ? Theme.emerald : Theme.amber);
+                    font-size: 17px;
+                    font-weight: 600;
+                    font-family: Theme.font-mono;
+                    overflow: elide;
+                }
+                Rectangle { height: 5px; }
+                Text {
+                    text: item.primary-metric;
+                    color: Theme.text;
+                    font-size: 11.5px;
+                    font-weight: 500;
+                    font-family: Theme.font-mono;
+                    overflow: elide;
+                }
+                Rectangle { height: 3px; }
+                Text {
+                    text: item.secondary-metric;
+                    color: Theme.text-secondary;
+                    font-size: 10.5px;
+                    overflow: elide;
+                }
+
+                Rectangle { vertical-stretch: 1; }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                Rectangle { height: 7px; }
+
+                HorizontalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: item.ref-label;
+                        color: Theme.text-muted;
+                        font-size: 10px;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: item.ref-note;
+                        color: item.ref-positive ? Theme.emerald : Theme.amber;
+                        font-size: 10px;
+                        font-weight: 600;
+                        font-family: Theme.font-mono;
+                    }
+                }
+                Rectangle { height: 5px; }
+                XProgressBar {
+                    value: item.score-val;
+                    bar-color: item.tier-tone == 0 ? Theme.accent : (item.tier-tone == 1 ? Theme.emerald : Theme.amber);
+                    bar-height: 5px;
+                }
+            }
+        }
+    }
+
+    Text {
+        text: "实际场景胜任度评级";
+        color: Theme.text-secondary;
+        font-size: 12px;
+        font-weight: 600;
+        vertical-stretch: 0;
+    }
+
+    HorizontalLayout {
+        spacing: 10px;
+        vertical-stretch: 0;
+
+        for w in root.workloads : XCard {
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            min-width: 0px;
+            height: 76px;
+
+            VerticalLayout {
+                padding: 12px;
+                spacing: 6px;
+                HorizontalLayout {
+                    Text {
+                        text: w.label;
+                        color: Theme.text;
+                        font-size: 12.5px;
+                        font-weight: 600;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                    }
+                    XPill {
+                        text: w.tier-label;
+                        bg: w.tone == 0 ? Theme.emerald-soft : (w.tone == 1 ? Theme.amber-soft : Theme.rose-soft);
+                        fg: w.tone == 0 ? Theme.emerald : (w.tone == 1 ? Theme.amber : Theme.rose);
+                        bd: w.tone == 0 ? Theme.emerald-border : (w.tone == 1 ? Theme.amber-border : Theme.rose-border);
+                        font-size: 10px;
+                    }
+                }
+                Text {
+                    text: w.summary;
+                    color: Theme.text-secondary;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}

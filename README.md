@@ -4,10 +4,10 @@
 
 面向 Windows 台式机与笔记本的极简硬件透视与轻量快速跑分工具。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0284C7.svg)](./LICENSE)
 
-> **当前阶段：Phase 1（UI 设计稿与交互式 Mock 原型）**  
-> 在界面与交互确认定稿前，暂不进入 Windows 底层硬件采集与跑分后端开发（参见 [AGENTS.md](./AGENTS.md)）。
+> **当前阶段：Phase 2（纯原生 Rust + Slint Windows 桌面端已可用）**  
+> 桌面端直接打包为无 WebView2 依赖的独立 `x-spec.exe`（默认内嵌 `requireAdministrator` UAC 清单）；同时保留独立 Vue 3 交互式 UI 设计稿用于视觉评审（参见 [AGENTS.md](./AGENTS.md)）。
 
 ## 命名寓意
 
@@ -29,12 +29,13 @@ x-spec/
 ├── AGENTS.md                 # 工程约束、阶段门禁与 LLM 行为规范
 ├── docs/                     # 技术选型、架构、Windows API 方案与路线图
 ├── packages/
-│   └── contracts/            # 共享强类型契约、HardwareProvider 接口与多场景 Mock 数据
+│   ├── contracts/            # 共享强类型契约、X-Score 算法与多场景 Mock 数据
+│   └── ui/                   # 共享 Vue 3 组件库与语义样式令牌
 ├── design/
 │   ├── DESIGN_SYSTEM.md      # 视觉与交互设计规范（颜色令牌、排版、布局）
 │   └── studio/               # 独立可运行的交互式 UI 原型（Vue 3 + Tailwind v4）
 └── apps/
-    └── desktop/              # 软件本体骨架（Tauri v2 + Rust，Phase 2 接入）
+    └── desktop/              # 纯原生 Rust + Slint Windows 桌面软件本体（零 WebView2）
 ```
 
 ## 快速开始
@@ -48,9 +49,12 @@ pnpm install
 # 启动交互式 UI 设计稿（支持切换台式机/笔记本、视口尺寸、传感模式与深浅色）
 pnpm dev:design
 
-# 类型检查与构建
+# 类型检查与构建（Web 设计稿）
 pnpm typecheck
 pnpm build
+
+# 原生 Windows 桌面端构建（在 Windows MSVC 环境下于 apps/desktop/ 执行）
+cargo build --release
 ```
 
 ## 文档导航

@@ -15,8 +15,8 @@
     "release": true
   },
   "hooks": {
-    "after:bump": "python3 -c \"import json, pathlib, re; v='${version}'; [p.write_text(re.sub(r'\\\"version\\\":\\s*\\\"[^\\\"]+\\\"', f'\\\"version\\\": \\\"{v}\\\"', p.read_text(), count=1)) for p in map(pathlib.Path, ('packages/contracts/package.json', 'packages/ui/package.json', 'design/studio/package.json', 'apps/desktop/package.json', 'apps/desktop/src-tauri/tauri.conf.json')) if p.exists()]; c=pathlib.Path('apps/desktop/src-tauri/Cargo.toml'); c.exists() and c.write_text(re.sub(r'(?m)^version = \\\"[^\\\"]+\\\"', f'version = \\\"{v}\\\"', c.read_text(), count=1))\"",
-    "before:git:release": "git add CHANGELOG.md packages/contracts/package.json packages/ui/package.json design/studio/package.json apps/desktop/package.json apps/desktop/src-tauri/tauri.conf.json apps/desktop/src-tauri/Cargo.toml"
+    "after:bump": "python3 -c \"import pathlib, re; v='${version}'; [p.write_text(re.sub(r'\\\"version\\\":\\s*\\\"[^\\\"]+\\\"', f'\\\"version\\\": \\\"{v}\\\"', p.read_text(), count=1)) for p in map(pathlib.Path, ('packages/contracts/package.json', 'packages/ui/package.json', 'design/studio/package.json')) if p.exists()]; c=pathlib.Path('apps/desktop/Cargo.toml'); c.exists() and c.write_text(re.sub(r'(?m)^version = \\\"[^\\\"]+\\\"', f'version = \\\"{v}\\\"', c.read_text(), count=1)); m=pathlib.Path('apps/desktop/assets/x-spec.manifest'); m.exists() and m.write_text(re.sub(r'assemblyIdentity version=\\\"[^\\\"]+\\\"', f'assemblyIdentity version=\\\"{v}.0\\\"', m.read_text(), count=1))\"",
+    "before:git:release": "git add CHANGELOG.md packages/contracts/package.json packages/ui/package.json design/studio/package.json apps/desktop/Cargo.toml apps/desktop/assets/x-spec.manifest"
   },
   "plugins": {
     "@release-it/conventional-changelog": {

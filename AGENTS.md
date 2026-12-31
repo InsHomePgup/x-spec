@@ -8,10 +8,12 @@
 
 - **核心目标**：构建一个开源（MIT）、面向 **Windows 台式机与笔记本双端** 的极简硬件透视与轻量快速跑分工具，像 X 光机一样冷静、客观、清晰地呈现一台陌生电脑的真实规格、扩展空间与性能水平。
 - **品牌规范**：英文名 **`X-Spec`**，中文名 **`窗明几净`**。
-- **技术栈**：Tauri v2（Rust 后端 + Vue 3 / TypeScript / Tailwind CSS v4 前端）。
-- **阶段状态（Phase 2 已解锁）**：
+- **技术栈**：
+  - **软件本体（`apps/desktop`）**：纯原生 **Rust + Slint（`1.19.1`）**（零 WebView2 依赖、便携单文件、原生 Win32/WMI/DXGI/SMART 采集与基准跑分）。
+  - **交互式 UI 设计稿（`design/studio`）**：Vue 3 / TypeScript / Tailwind CSS v4 + `@x-spec/ui`（独立于桌面端，用于视觉评审与 Playwright 无头验收）。
+- **阶段状态（Phase 2 原生 Slint 桌面端已落地）**：
   - Phase 1（UI 设计稿与交互式 Mock 原型）已完成 Playwright 全视图与 `960×640` / `1080×720` 零滚动验收并定稿。
-  - 当前进入 **Phase 2：Tauri v2 + Rust 真实 Windows 硬件采集后端**。
+  - 当前为 **Phase 2：纯原生 Rust + Slint 桌面应用 + Windows 真实硬件采集后端**。
 - **强制管理员启动（`requireAdministrator`）**：
   - 软件本体（Windows `.exe`）**必须内嵌 `requireAdministrator` UAC 清单**，启动即以管理员权限运行，以便完整读取 SMBIOS、NVMe SMART、Battery IOCTL 及支持后续系统工具能力扩展。
   - UI 不再提供“基础无驱动 / 深度传感”手动开关；若某台设备/虚拟机缺失某项硬件传感器，仍须优雅显示 `--` / `不支持`（**仍严禁**捆绑被 Windows Defender 拦截报毒的 `WinRing0`）。
@@ -31,17 +33,18 @@
 ```text
 packages/contracts  (纯 TS 领域类型、HardwareProvider 契约、Mock 引擎)
        ▲
-       ├── design/studio   (独立交互式 UI 设计稿：Vue 3 + Tailwind v4；零 Tauri 依赖)
-       └── apps/desktop    (Tauri v2 软件本体：Phase 2 起接入 Rust 后端实现)
+       ├── packages/ui     (共享 Vue 3 UI 组件库与语义样式令牌)
+       └── design/studio   (独立交互式 UI 设计稿：Vue 3 + Tailwind v4；零桌面依赖)
 
+apps/desktop        (纯原生 Rust + Slint Windows 桌面软件本体：零 WebView2)
 docs/               (ADR、架构说明、Windows API 方案与路线图)
 design/DESIGN_SYSTEM.md (视觉与交互规范唯一真源)
 ```
 
 ### 2.1 硬性边界约束
-- `packages/contracts/`：**禁止**导入 Vue、DOM、Node 内置模块或 `@tauri-apps/*`。必须是纯 TypeScript 逻辑与数据结构。
-- `design/studio/`：**仅允许**依赖 `@x-spec/contracts` 与前端 UI 生态；**严禁**导入 `@tauri-apps/*` 或 `apps/desktop/*`。
-- `apps/desktop/`（Phase 2+）：前端视图组件**严禁**直接调用 `invoke()`，所有硬件/跑分/传感调用必须通过实现了 `HardwareProvider` 接口的适配器（如 `TauriHardwareProvider`）。
+- `packages/contracts/`：**禁止**导入 Vue、DOM、Node 内置模块或桌面运行时依赖。必须是纯 TypeScript 逻辑与数据结构。
+- `design/studio/`：**仅允许**依赖 `@x-spec/contracts`、`@x-spec/ui` 与前端 UI 生态；**严禁**依赖 `apps/desktop/*`。
+- `apps/desktop/`：纯原生 Rust + Slint 工程（独立于 pnpm workspace），所有 UI 视图位于 `ui/*.slint`，硬件采集、跑分与传感逻辑位于 `src/`。
 
 ---
 
@@ -53,8 +56,9 @@ design/DESIGN_SYSTEM.md (视觉与交互规范唯一真源)
 | :--- | :--- | :--- |
 | `.vue` 组件 / 视图 | `<= 250` 行 | `> 320` 行必须按职责拆分 |
 | `.ts` 业务模块 / Composable | `<= 250` 行 | `> 320` 行必须按职责拆分 |
-| `.rs` 业务模块（Phase 2+） | `<= 400` 行 | `> 500` 行必须按职责拆分 |
-| `src-tauri/src/lib.rs` / `main.rs` | `<= 120` 行 | 仅作入口与模块装配 |
+| `.slint` 界面模块 | `<= 300` 行 | `> 350` 行必须按职责拆分 |
+| `.rs` 业务模块 | `<= 400` 行 | `> 500` 行必须按职责拆分 |
+| `apps/desktop/src/main.rs` | `<= 500` 行 | 仅作窗口装配、定时器与回调桥接 |
 
 - 禁止在视图组件内直接编写定时器、数据生成或 I/O 逻辑，统一封装进 `composables/` 或 `HardwareProvider`。
 - 禁止在代码中散落硬编码状态字符串或重复魔法数字，统一引用 `@x-spec/contracts` 的强类型联合与常量。
@@ -99,10 +103,11 @@ design/DESIGN_SYSTEM.md (视觉与交互规范唯一真源)
 1. **契约先行**：涉及数据结构或跨包接口改动时，先更新 `docs/` 或 `packages/contracts/`，再改 UI 或实现层。
 2. **最小必要改动**：只修改与当前任务直接相关的文件；不要擅自重排无关代码或升级无关依赖。
 3. **禁止捏造验证结果**：完成任何代码修改后，必须实际运行以下门禁并确认通过：
-   - `pnpm typecheck`（零类型错误）
-   - `pnpm build`（完整构建通过）
+   - `pnpm typecheck`（Web 设计稿零类型错误）
+   - `pnpm build`（Web 设计稿完整构建通过）
    - `pnpm audit:ui`（Playwright 无头验收：零 console 报错、零溢出/滚动条、关键截图人工复核）
-   - 如新增/修改 `.vue` / `.ts`，核查文件行数是否遵守第 3 节预算。
+   - 修改 `apps/desktop/ui/*.slint` 或 `apps/desktop/src/*.rs` 后，必须重新构建并运行 `x-spec.exe --dump-shots <dir>` 逐张检查截图，官方发布版 `.exe` 必须不带 `X_SPEC_NO_UAC` 构建以保留 `requireAdministrator` 清单。
+   - 如新增/修改 `.vue` / `.ts` / `.slint` / `.rs`，核查文件行数是否遵守第 3 节预算。
 4. **提交与发布规范**：
    - 严格遵循 Conventional Commits（`feat:`、`fix:`、`perf:`、`refactor:`、`docs:`、`chore:`、`test:`）。
    - 版本号升级、CHANGELOG 与 GitHub Release 统一通过 `pnpm release`（`release-it`）执行，禁止手动零散改版本号。

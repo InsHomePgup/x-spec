@@ -1,6 +1,6 @@
 # X-Spec · 窗明几净 设计系统规范（DESIGN_SYSTEM.md）
 
-本文件是 **X-Spec（窗明几净）** UI 设计的视觉与交互唯一真源，面向 `design/studio` 及后续 `apps/desktop`。
+本文件是 **X-Spec（窗明几净）** UI 设计的视觉与交互唯一真源，同时约束 `design/studio`（Vue 3 设计稿）与 `apps/desktop/ui`（原生 Slint 桌面端）。
 
 ## 1. 视觉气质关键词
 

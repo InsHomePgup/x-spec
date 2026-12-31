@@ -1,0 +1,34 @@
+export struct SpecRow {
+    label: string,
+    value: string,
+    mono: bool,
+}
+
+export struct MemorySlotItem {
+    slot-label: string,
+    occupied: bool,
+    badge: string,
+    line1: string,
+    line2: string,
+    line3: string,
+}
+
+export struct BenchSubItem {
+    label: string,
+    weight: string,
+    score-text: string,
+    score-val: float,
+    primary-metric: string,
+    secondary-metric: string,
+    ref-label: string,
+    ref-note: string,
+    ref-positive: bool,
+    tier-tone: int, // 0: accent, 1: emerald, 2: amber
+}
+
+export struct WorkloadItem {
+    label: string,
+    tier-label: string,
+    tone: int, // 0: emerald, 1: amber, 2: rose
+    summary: string,
+}

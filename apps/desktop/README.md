@@ -1,18 +1,7 @@
 # X-Spec · 窗明几净 Desktop (`apps/desktop`)
 
-本目录为 **X-Spec（窗明几净）** 软件本体的 Tauri v2 + Rust 工程骨架。
+纯原生 **Rust + Slint (`1.19.1`)** Windows 硬件透视与轻量快速跑分软件本体。
 
-> **Phase 1 门禁说明**  
-> 当前仓库处于 **UI 设计稿确认阶段**（见根目录 [AGENTS.md](../../AGENTS.md)）。在 `design/studio/` 的界面与交互获得确认前，此处不实现真实的 Windows 硬件采集、驱动调用或跑分后端代码。
-
-## Phase 2 规划模块边界
-
-```text
-src-tauri/src/
-├── main.rs            # 应用入口（仅调用 x_spec_lib::run）
-├── lib.rs             # Tauri Builder 与命令装配（<= 120 行）
-├── collectors/        # Layer 0 无驱动采集器（CPU / GPU / SMBIOS / SMART / EDID / Battery / Expansion）
-├── benchmark/         # 30s 轻量快速跑分引擎（rayon / 内存 / 磁盘临时文件 RAII 清理）
-├── sensors/           # NVML / 可选 PawnIO 深度传感器（严禁捆绑 WinRing0）
-└── commands/          # Tauri IPC 命令层，对接前端 TauriHardwareProvider
-```
+- **零 WebView2 / 零端口依赖**：单文件原生窗口，老 Win10 / LTSC / U 盘便携环境秒开。
+- **强制管理员启动（`requireAdministrator`）**：通过 `assets/x-spec.manifest` 嵌入 UAC 提权清单。
+- **离线视觉自检**：支持 `X_SPEC_NO_UAC=1` 编译调试版并运行 `--dump-shots <dir>` 离屏截取全部页面 PNG 核验排版。

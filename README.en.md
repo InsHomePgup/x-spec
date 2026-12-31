@@ -4,10 +4,10 @@
 
 A minimalist Windows hardware inspection and quick-benchmark tool built for both **laptops** and **desktops**.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0284C7.svg)](./LICENSE)
 
-> **Current Phase: Phase 1 (UI Design System & Interactive Mock Studio)**  
-> Real Windows hardware collection and benchmark backend code will not be implemented until the UI design is approved (see [AGENTS.md](./AGENTS.md)).
+> **Current Phase: Phase 2 (Pure Native Rust + Slint Windows App)**  
+> The desktop app builds to a standalone `x-spec.exe` with **zero WebView2 dependency** and embeds a mandatory `requireAdministrator` UAC manifest. The standalone Vue 3 Design Studio remains available for visual review (see [AGENTS.md](./AGENTS.md)).
 
 ## What's in the Name?
 
@@ -31,12 +31,13 @@ x-spec/
 ├── AGENTS.md                 # Engineering rules, phase gates & LLM constraints
 ├── docs/                     # Tech stack ADR, architecture, Windows API plan & roadmap
 ├── packages/
-│   └── contracts/            # Pure TS domain types, HardwareProvider contract & mock data
+│   ├── contracts/            # Pure TS domain types, X-Score algorithm & mock data
+│   └── ui/                   # Shared Vue 3 UI components & semantic tokens
 ├── design/
 │   ├── DESIGN_SYSTEM.md      # Visual tokens, typography & layout spec
 │   └── studio/               # Standalone interactive UI mock studio (Vue 3 + Tailwind v4)
 └── apps/
-    └── desktop/              # Tauri v2 + Rust desktop skeleton (Phase 2 integration)
+    └── desktop/              # Pure native Rust + Slint Windows app (zero WebView2)
 ```
 
 ## Quick Start
@@ -50,9 +51,12 @@ pnpm install
 # Run the interactive UI Design Studio
 pnpm dev:design
 
-# Typecheck and build
+# Typecheck and build the Design Studio
 pnpm typecheck
 pnpm build
+
+# Build the native Windows desktop app (Windows MSVC toolchain in apps/desktop/)
+cargo build --release
 ```
 
 ## Documentation

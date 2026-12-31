@@ -9,12 +9,13 @@
 - [x] 实现 **X-Score v1** 公开跑分算法与一键战绩分享
 - [x] 确定强制管理员启动（`requireAdministrator`）策略并完成 Playwright 全视图 UI 验收
 
-## Phase 2 — Tauri v2 桌面端接入与 Layer 0 采集（核心已完成）
-- [x] 抽离共享 `@x-spec/ui` 包，确保 `design/studio`（Mock）与 `apps/desktop`（原生）零分叉复用
-- [x] 实现 `TauriHardwareProvider` 与强制管理员启动清单（`requireAdministrator`）
-- [x] 生成官方多尺寸 Windows `.ico` / PNG 图标并完成 `apps/desktop/src-tauri/` 模块化采集器（CPU / DXGI GPU / SMBIOS 内存 / Storage SMART / 显示器 / 主板与 BIOS / 电池 / 扩展与网卡）
-- [x] 通过 Windows MSVC 构建验证（`x-spec.exe`，零警告、零 `unwrap`/`expect`/`panic!`）
-- [ ] 在真实 Windows 提权环境下完成首轮实机字段核验与细节打磨（含 unit test 提权运行）
+## Phase 2 — 纯原生 Rust + Slint 桌面端与 Layer 0 采集（核心已完成）
+- [x] 抽离共享 `@x-spec/ui` 包，保留 `design/studio`（Mock）作为独立视觉基准
+- [x] 弃用 Tauri/WebView2，切换为纯原生 **Rust + Slint（`1.19.1`）** 桌面应用，彻底消除 WebView2 依赖
+- [x] 内嵌强制管理员启动清单（`requireAdministrator`）与 4 套官方图标（设置中实时切换并持久化）
+- [x] 完成 `apps/desktop/src/` 模块化采集器（CPU / DXGI GPU / SMBIOS 内存 / Storage SMART / 显示器 / 主板与 BIOS / 电池 / 扩展与网卡）
+- [x] 内置 `--dump-shots` 离屏截图验收并在真实 Windows 笔记本（Dell G15 5511）完成构建与单测验证
+- [ ] 在真实 Windows 提权环境下完成首轮实机交互核验与显示器 EDID 型号增强
 
 ## Phase 3 — 30 秒轻量快速跑分
 - [ ] 实现 CPU 单核/多核（`rayon`）、内存带宽/延迟、硬盘顺序与 4K 随机读写（临时文件 RAII 清理）

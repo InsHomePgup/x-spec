@@ -1,0 +1,506 @@
+import { Theme } from "../theme.slint";
+import { XButton, XCard, XPill, XProgressBar } from "../components.slint";
+
+component BentoCard inherits Rectangle {
+    in property <string> label;
+    in property <string> badge-text;
+    in property <bool> badge-pill: false;
+    in property <string> title;
+    in property <string> subtitle;
+    in property <string> footer-left;
+    in property <string> footer-right;
+    in property <bool> show-bar: false;
+    in property <float> bar-value: 0.0;
+    in property <string> bar-label: "";
+    in property <int> slot-total: 0;
+    in property <int> slot-used: 0;
+    callback clicked();
+
+    horizontal-stretch: 1;
+    preferred-width: 0px;
+    min-width: 0px;
+    height: 118px;
+    border-radius: 12px;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: ta.has-hover ? Theme.accent-border : Theme.border;
+
+    VerticalLayout {
+        padding: 13px;
+        spacing: 0px;
+
+        HorizontalLayout {
+            height: 20px;
+            vertical-stretch: 0;
+            Text {
+                text: root.label;
+                color: Theme.text-muted;
+                font-size: 11.5px;
+                font-weight: 500;
+                font-family: Theme.font-ui;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            if root.badge-pill : XPill {
+                text: root.badge-text;
+                bg: Theme.surface-muted;
+                fg: Theme.text-secondary;
+                font-size: 10px;
+            }
+            if !root.badge-pill : Text {
+                text: root.badge-text;
+                color: Theme.text-muted;
+                font-size: 10.5px;
+                font-family: Theme.font-mono;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle { height: 7px; vertical-stretch: 0; }
+
+        Text {
+            text: root.title;
+            color: Theme.text;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: Theme.font-ui;
+            overflow: elide;
+            vertical-stretch: 0;
+        }
+
+        Rectangle { height: 5px; vertical-stretch: 0; }
+
+        if !root.show-bar : Text {
+            text: root.subtitle;
+            color: Theme.text-secondary;
+            font-size: 11.5px;
+            font-family: Theme.font-ui;
+            overflow: elide;
+            vertical-stretch: 0;
+        }
+
+        if root.show-bar : HorizontalLayout {
+            spacing: 8px;
+            height: 16px;
+            vertical-stretch: 0;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                preferred-width: 0px;
+                alignment: center;
+                XProgressBar {
+                    value: root.bar-value;
+                    bar-height: 6px;
+                }
+            }
+            Text {
+                text: root.bar-label;
+                color: Theme.text-secondary;
+                font-size: 10.5px;
+                font-family: Theme.font-mono;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle { vertical-stretch: 1; }
+
+        Rectangle {
+            height: 1px;
+            background: Theme.border-subtle;
+            vertical-stretch: 0;
+        }
+
+        Rectangle { height: 8px; vertical-stretch: 0; }
+
+        HorizontalLayout {
+            height: 16px;
+            vertical-stretch: 0;
+            if root.slot-total == 0 : Text {
+                text: root.footer-left;
+                color: Theme.text-muted;
+                font-size: 11px;
+                font-family: Theme.font-ui;
+                overflow: elide;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            if root.slot-total > 0 : HorizontalLayout {
+                spacing: 4px;
+                horizontal-stretch: 1;
+                alignment: start;
+                for i in min(root.slot-total, 4) : Rectangle {
+                    width: 18px;
+                    height: 9px;
+                    y: 3px;
+                    border-radius: 2px;
+                    background: i < root.slot-used ? Theme.accent : transparent;
+                    border-width: 1px;
+                    border-color: i < root.slot-used ? Theme.accent : Theme.border;
+                }
+            }
+            Text {
+                text: root.footer-right;
+                color: Theme.text-muted;
+                font-size: 11px;
+                font-family: Theme.font-mono;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component OverviewPage inherits VerticalLayout {
+    in property <bool> is-laptop: false;
+    in property <string> id-source-label: "主板型号";
+    in property <string> id-full-model: "正在采集…";
+    in property <string> id-sku: "--";
+    in property <string> hero-meta: "";
+    in property <bool> scanning: false;
+
+    in property <string> cpu-badge: "";
+    in property <string> cpu-title: "";
+    in property <string> cpu-sub: "";
+    in property <string> cpu-fl: "";
+    in property <string> cpu-fr: "";
+
+    in property <string> gpu-badge: "";
+    in property <string> gpu-title: "";
+    in property <string> gpu-sub: "";
+    in property <string> gpu-fl: "";
+    in property <string> gpu-fr: "";
+
+    in property <string> mem-badge: "";
+    in property <string> mem-title: "";
+    in property <string> mem-sub: "";
+    in property <int> mem-slots-total: 0;
+    in property <int> mem-slots-used: 0;
+    in property <string> mem-fr: "";
+
+    in property <string> disk-badge: "";
+    in property <string> disk-title: "";
+    in property <float> disk-health: 1.0;
+    in property <string> disk-health-label: "100%";
+    in property <string> disk-fl: "";
+    in property <string> disk-fr: "";
+
+    in property <string> disp-badge: "";
+    in property <string> disp-title: "";
+    in property <string> disp-sub: "";
+    in property <string> disp-fl: "";
+    in property <string> disp-fr: "";
+
+    in property <string> mb-badge: "UEFI";
+    in property <string> mb-title: "";
+    in property <string> mb-sub: "";
+    in property <string> mb-fl: "";
+    in property <string> mb-fr: "";
+
+    in property <string> batt-status: "";
+    in property <string> batt-pct-text: "";
+    in property <string> batt-wh-text: "";
+    in property <float> batt-ratio: 1.0;
+    in property <string> batt-fl: "";
+    in property <string> batt-fr: "";
+
+    in property <string> exp-free-mem: "0";
+    in property <string> exp-total-mem: "0";
+    in property <string> exp-free-m2: "0";
+    in property <string> exp-free-pcie: "0";
+    in property <string> exp-mem-form: "DIMM";
+    in property <string> exp-m2-note: "";
+    in property <string> exp-total-storage: "";
+    in property <string> exp-nic: "";
+    in property <string> exp-audio: "";
+    in property <string> exp-hostname: "";
+    in property <string> exp-power-plan: "";
+    in property <string> exp-tpm: "";
+
+    callback copy-identity();
+    callback refresh();
+    callback inspect-category(int);
+
+    spacing: 11px;
+    alignment: start;
+
+    // Top Hero Identity Banner
+    XCard {
+        height: 68px;
+        vertical-stretch: 0;
+        HorizontalLayout {
+            padding-left: 15px;
+            padding-right: 15px;
+            spacing: 12px;
+
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                y: 14px;
+                horizontal-stretch: 0;
+                border-radius: 10px;
+                background: Theme.surface-muted;
+                border-width: 1px;
+                border-color: Theme.border;
+                Path {
+                    width: 20px; height: 20px; x: 10px; y: 10px;
+                    viewbox-x: 0; viewbox-y: 0; viewbox-width: 24; viewbox-height: 24;
+                    stroke: Theme.text;
+                    stroke-width: 1.8px;
+                    commands: root.is-laptop
+                        ? "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10H4V6z M2 18h20"
+                        : "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z M8 20h8 M12 16v4";
+                }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                preferred-width: 0px;
+                min-width: 0px;
+                alignment: center;
+                spacing: 4px;
+
+                HorizontalLayout {
+                    spacing: 7px;
+                    alignment: start;
+                    XPill {
+                        text: root.id-source-label;
+                        bg: Theme.accent-soft;
+                        fg: Theme.accent;
+                        font-size: 10px;
+                        y: 1px;
+                    }
+                    Text {
+                        text: root.id-full-model;
+                        color: Theme.text;
+                        font-size: 15px;
+                        font-weight: 600;
+                        font-family: Theme.font-ui;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    XPill {
+                        text: root.id-sku;
+                        bg: Theme.surface-muted;
+                        fg: Theme.text-secondary;
+                        bd: Theme.border;
+                        mono: true;
+                        font-size: 10px;
+                        y: 1px;
+                    }
+                    XButton {
+                        text: root.is-laptop ? "复制型号" : "复制主板型号";
+                        h: 22px;
+                        clicked => { root.copy-identity(); }
+                    }
+                }
+
+                Text {
+                    text: root.hero-meta;
+                    color: Theme.text-muted;
+                    font-size: 11.5px;
+                    font-family: Theme.font-ui;
+                    overflow: elide;
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 0;
+                XButton {
+                    text: root.scanning ? "采集中…" : "刷新数据";
+                    enabled: !root.scanning;
+                    h: 32px;
+                    clicked => { root.refresh(); }
+                }
+            }
+        }
+    }
+
+    // Core 3x2 Hardware Bento Grid
+    HorizontalLayout {
+        spacing: 11px;
+        vertical-stretch: 0;
+        BentoCard {
+            label: "处理器"; badge-text: root.cpu-badge;
+            title: root.cpu-title; subtitle: root.cpu-sub;
+            footer-left: root.cpu-fl; footer-right: root.cpu-fr;
+            clicked => { root.inspect-category(0); }
+        }
+        BentoCard {
+            label: "显卡"; badge-text: root.gpu-badge; badge-pill: true;
+            title: root.gpu-title; subtitle: root.gpu-sub;
+            footer-left: root.gpu-fl; footer-right: root.gpu-fr;
+            clicked => { root.inspect-category(1); }
+        }
+        BentoCard {
+            label: "内存"; badge-text: root.mem-badge; badge-pill: true;
+            title: root.mem-title; subtitle: root.mem-sub;
+            slot-total: root.mem-slots-total; slot-used: root.mem-slots-used;
+            footer-right: root.mem-fr;
+            clicked => { root.inspect-category(2); }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 11px;
+        vertical-stretch: 0;
+        BentoCard {
+            label: "存储"; badge-text: root.disk-badge;
+            title: root.disk-title;
+            show-bar: true; bar-value: root.disk-health; bar-label: root.disk-health-label;
+            footer-left: root.disk-fl; footer-right: root.disk-fr;
+            clicked => { root.inspect-category(3); }
+        }
+        BentoCard {
+            label: "显示器"; badge-text: root.disp-badge;
+            title: root.disp-title; subtitle: root.disp-sub;
+            footer-left: root.disp-fl; footer-right: root.disp-fr;
+            clicked => { root.inspect-category(4); }
+        }
+        BentoCard {
+            label: "主板与固件"; badge-text: root.mb-badge;
+            title: root.mb-title; subtitle: root.mb-sub;
+            footer-left: root.mb-fl; footer-right: root.mb-fr;
+            clicked => { root.inspect-category(5); }
+        }
+    }
+
+    // Adaptive Bottom Row
+    if root.is-laptop : HorizontalLayout {
+        spacing: 11px;
+        vertical-stretch: 0;
+
+        XCard {
+            horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; height: 118px;
+            VerticalLayout {
+                padding: 13px; spacing: 8px;
+                HorizontalLayout {
+                    Text { text: "电池与供电"; color: Theme.text-muted; font-size: 11.5px; font-weight: 500; horizontal-stretch: 1; vertical-alignment: center; }
+                    XPill { text: root.batt-status; }
+                }
+                HorizontalLayout {
+                    Text { text: root.batt-pct-text; color: Theme.text; font-size: 17px; font-weight: 600; font-family: Theme.font-mono; horizontal-stretch: 1; }
+                    Text { text: root.batt-wh-text; color: Theme.text-secondary; font-size: 11.5px; font-family: Theme.font-mono; vertical-alignment: center; }
+                }
+                XProgressBar { value: root.batt-ratio; bar-height: 6px; }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    Text { text: root.batt-fl; color: Theme.text-muted; font-size: 11px; horizontal-stretch: 1; }
+                    Text { text: root.batt-fr; color: Theme.text-muted; font-size: 11px; }
+                }
+            }
+            TouchArea { mouse-cursor: pointer; clicked => { root.inspect-category(7); } }
+        }
+
+        XCard {
+            horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; height: 118px;
+            VerticalLayout {
+                padding: 13px; spacing: 8px;
+                HorizontalLayout {
+                    Text { text: "扩展与连接"; color: Theme.text-muted; font-size: 11.5px; font-weight: 500; horizontal-stretch: 1; vertical-alignment: center; }
+                    Text { text: root.exp-mem-form; color: Theme.text-muted; font-size: 10.5px; font-family: Theme.font-mono; vertical-alignment: center; }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1; preferred-width: 0px; spacing: 2px;
+                        Text { text: "无线 / 蓝牙"; color: Theme.text-muted; font-size: 10.5px; }
+                        Text { text: root.exp-nic; color: Theme.text; font-size: 12px; font-weight: 500; overflow: elide; }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1; preferred-width: 0px; spacing: 2px;
+                        Text { text: "声卡编解码"; color: Theme.text-muted; font-size: 10.5px; }
+                        Text { text: root.exp-audio; color: Theme.text; font-size: 12px; font-weight: 500; overflow: elide; }
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                HorizontalLayout {
+                    Text { text: root.exp-m2-note; color: Theme.text-muted; font-size: 11px; overflow: elide; horizontal-stretch: 1; }
+                    Text { text: root.exp-total-storage; color: Theme.text-muted; font-size: 11px; font-family: Theme.font-mono; }
+                }
+            }
+            TouchArea { mouse-cursor: pointer; clicked => { root.inspect-category(6); } }
+        }
+    }
+
+    if !root.is-laptop : HorizontalLayout {
+        spacing: 11px;
+        vertical-stretch: 0;
+
+        XCard {
+            horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; height: 118px;
+            VerticalLayout {
+                padding: 13px; spacing: 8px;
+                HorizontalLayout {
+                    Text { text: "扩展槽位"; color: Theme.text-muted; font-size: 11.5px; font-weight: 500; horizontal-stretch: 1; vertical-alignment: center; }
+                    Text { text: root.exp-total-storage; color: Theme.text-muted; font-size: 10.5px; font-family: Theme.font-mono; vertical-alignment: center; }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle {
+                        horizontal-stretch: 1; preferred-width: 0px; height: 48px; border-radius: 8px; background: Theme.surface-muted;
+                        VerticalLayout {
+                            padding: 7px; spacing: 2px;
+                            Text { text: "空余内存槽"; color: Theme.text-muted; font-size: 10px; }
+                            Text { text: root.exp-free-mem + " / " + root.exp-total-mem; color: Theme.text; font-size: 15px; font-weight: 600; font-family: Theme.font-mono; }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1; preferred-width: 0px; height: 48px; border-radius: 8px; background: Theme.surface-muted;
+                        VerticalLayout {
+                            padding: 7px; spacing: 2px;
+                            Text { text: "空余 M.2"; color: Theme.text-muted; font-size: 10px; }
+                            Text { text: root.exp-free-m2; color: Theme.text; font-size: 15px; font-weight: 600; font-family: Theme.font-mono; }
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1; preferred-width: 0px; height: 48px; border-radius: 8px; background: Theme.surface-muted;
+                        VerticalLayout {
+                            padding: 7px; spacing: 2px;
+                            Text { text: "空余 PCIe"; color: Theme.text-muted; font-size: 10px; }
+                            Text { text: root.exp-free-pcie; color: Theme.text; font-size: 15px; font-weight: 600; font-family: Theme.font-mono; }
+                        }
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    Text { text: "内存形态：" + root.exp-mem-form; color: Theme.text-muted; font-size: 10.5px; horizontal-stretch: 1; }
+                    Text { text: root.exp-m2-note; color: Theme.text-muted; font-size: 10.5px; overflow: elide; }
+                }
+            }
+            TouchArea { mouse-cursor: pointer; clicked => { root.inspect-category(6); } }
+        }
+
+        XCard {
+            horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; height: 118px;
+            VerticalLayout {
+                padding: 13px; spacing: 7px;
+                HorizontalLayout {
+                    Text { text: "网络与音频"; color: Theme.text-muted; font-size: 11.5px; font-weight: 500; horizontal-stretch: 1; vertical-alignment: center; }
+                    Text { text: root.exp-hostname; color: Theme.text-muted; font-size: 10.5px; font-family: Theme.font-mono; vertical-alignment: center; }
+                }
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text { text: "网卡"; color: Theme.text-muted; font-size: 11.5px; width: 32px; }
+                    Text { text: root.exp-nic; color: Theme.text; font-size: 11.5px; font-weight: 500; overflow: elide; horizontal-stretch: 1; horizontal-alignment: right; }
+                }
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text { text: "音频"; color: Theme.text-muted; font-size: 11.5px; width: 32px; }
+                    Text { text: root.exp-audio; color: Theme.text; font-size: 11.5px; font-weight: 500; overflow: elide; horizontal-stretch: 1; horizontal-alignment: right; }
+                }
+                Rectangle { vertical-stretch: 1; }
+                Rectangle { height: 1px; background: Theme.border-subtle; }
+                HorizontalLayout {
+                    Text { text: "电源计划：" + root.exp-power-plan; color: Theme.text-muted; font-size: 11px; overflow: elide; horizontal-stretch: 1; }
+                    Text { text: root.exp-tpm; color: Theme.text-muted; font-size: 11px; font-family: Theme.font-mono; }
+                }
+            }
+            TouchArea { mouse-cursor: pointer; clicked => { root.inspect-category(6); } }
+        }
+    }
+}

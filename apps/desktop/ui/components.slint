@@ -1,0 +1,176 @@
+import { Theme } from "theme.slint";
+
+export component XCard inherits Rectangle {
+    border-radius: 12px;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.border;
+}
+
+export component XPill inherits Rectangle {
+    in property <string> text;
+    in property <color> bg: Theme.surface-muted;
+    in property <color> fg: Theme.text-secondary;
+    in property <color> bd: transparent;
+    in property <length> font-size: 10.5px;
+    in property <bool> mono: false;
+
+    height: 20px;
+    border-radius: 5px;
+    background: bg;
+    border-width: bd == transparent ? 0px : 1px;
+    border-color: bd;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 7px;
+        Text {
+            text: root.text;
+            color: root.fg;
+            font-size: root.font-size;
+            font-weight: 500;
+            font-family: root.mono ? Theme.font-mono : Theme.font-ui;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component XButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> enabled: true;
+    in property <length> h: 30px;
+    callback clicked();
+
+    height: h;
+    border-radius: 8px;
+    opacity: enabled ? 1.0 : 0.55;
+    background:
+        primary ? (ta.has-hover && enabled ? Theme.accent.darker(0.08) : Theme.accent) :
+        danger ? Theme.rose-soft :
+        (ta.has-hover && enabled ? Theme.surface-muted : Theme.surface);
+    border-width: primary ? 0px : 1px;
+    border-color: danger ? Theme.rose-border : (ta.has-hover && enabled ? Theme.accent-border : Theme.border);
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        Text {
+            text: root.text;
+            color: primary ? Theme.on-accent : (danger ? Theme.rose : Theme.text);
+            font-size: 12px;
+            font-weight: 500;
+            font-family: Theme.font-ui;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component XIconButton inherits Rectangle {
+    in property <string> icon-kind: "gear"; // "sun" | "moon" | "gear"
+    in property <bool> active: false;
+    callback clicked();
+
+    width: 30px;
+    height: 30px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: 8px;
+    background: active ? Theme.accent-soft : (ta.has-hover ? Theme.surface-muted : Theme.surface);
+    border-width: 1px;
+    border-color: active ? Theme.accent-border : (ta.has-hover ? Theme.accent-border : Theme.border);
+
+    if icon-kind == "sun" : Path {
+        width: 15px; height: 15px;
+        x: 7.5px; y: 7.5px;
+        viewbox-x: 0; viewbox-y: 0; viewbox-width: 24; viewbox-height: 24;
+        stroke: active ? Theme.accent : Theme.text-secondary;
+        stroke-width: 1.9px;
+        commands: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M6.34 17.66l-1.41 1.41 M19.07 4.93l-1.41 1.41";
+    }
+
+    if icon-kind == "moon" : Path {
+        width: 14px; height: 14px;
+        x: 8px; y: 8px;
+        viewbox-x: 0; viewbox-y: 0; viewbox-width: 24; viewbox-height: 24;
+        stroke: active ? Theme.accent : Theme.text-secondary;
+        stroke-width: 1.9px;
+        commands: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z";
+    }
+
+    if icon-kind == "gear" : Path {
+        width: 15px; height: 15px;
+        x: 7.5px; y: 7.5px;
+        viewbox-x: 0; viewbox-y: 0; viewbox-width: 24; viewbox-height: 24;
+        stroke: active ? Theme.accent : Theme.text-secondary;
+        stroke-width: 1.8px;
+        commands: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z";
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component XProgressBar inherits Rectangle {
+    in property <float> value: 0.0;
+    in property <color> bar-color: Theme.accent;
+    in property <length> bar-height: 6px;
+
+    height: bar-height;
+    vertical-stretch: 0;
+    border-radius: bar-height / 2;
+    background: Theme.surface-muted;
+    clip: true;
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width * max(0.0, min(1.0, root.value));
+        height: parent.height;
+        border-radius: parent.border-radius;
+        background: root.bar-color;
+    }
+}
+
+export component XNavTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 28px;
+    border-radius: 6px;
+    background: active ? Theme.surface : (ta.has-hover ? Theme.border-subtle : transparent);
+    border-width: active ? 1px : 0px;
+    border-color: active ? Theme.border : transparent;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        Text {
+            text: root.label;
+            color: active ? Theme.text : Theme.text-muted;
+            font-size: 12px;
+            font-weight: active ? 600 : 500;
+            font-family: Theme.font-ui;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

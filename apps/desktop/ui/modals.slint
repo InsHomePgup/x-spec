@@ -1,0 +1,338 @@
+import { Theme } from "theme.slint";
+import { XButton, XCard, XPill } from "components.slint";
+
+component BrandCard inherits Rectangle {
+    in property <int> idx;
+    in property <string> name;
+    in property <string> tagline;
+    in property <string> hex-label;
+    in property <image> icon;
+    in property <color> swatch-a;
+    in property <color> swatch-b;
+    in property <bool> selected;
+    callback clicked();
+
+    horizontal-stretch: 1;
+    preferred-width: 0px;
+    min-width: 0px;
+    height: 88px;
+    border-radius: 10px;
+    background: Theme.surface;
+    border-width: selected ? 2px : 1px;
+    border-color: selected ? Theme.accent : (ta.has-hover ? Theme.accent-border : Theme.border);
+
+    HorizontalLayout {
+        padding: 11px;
+        spacing: 11px;
+
+        VerticalLayout {
+            spacing: 5px;
+            alignment: center;
+            Image { width: 42px; height: 42px; source: root.icon; }
+            Image { width: 16px; height: 16px; x: 13px; source: root.icon; }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            alignment: center;
+            spacing: 4px;
+            Text { text: root.name; color: Theme.text; font-size: 12.5px; font-weight: 600; overflow: elide; }
+            Text { text: root.tagline; color: Theme.text-muted; font-size: 10.5px; overflow: elide; }
+            HorizontalLayout {
+                spacing: 5px;
+                alignment: start;
+                Rectangle { width: 10px; height: 10px; border-radius: 5px; background: root.swatch-a; border-width: 1px; border-color: #00000020; }
+                Rectangle { width: 10px; height: 10px; border-radius: 5px; background: root.swatch-b; border-width: 1px; border-color: #00000020; }
+                Text { text: root.hex-label; color: Theme.text-muted; font-size: 9.5px; font-family: Theme.font-mono; }
+            }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SettingsModal inherits Rectangle {
+    in property <string> version-text: "v0.1.0";
+    in property <bool> is-elevated: true;
+    callback close();
+    callback toggle-dark(bool);
+    callback select-brand(int);
+
+    background: #00000066;
+    TouchArea { clicked => { root.close(); } }
+
+    XCard {
+        width: 580px;
+        height: 416px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        clip: true;
+
+        TouchArea { } // Absorb inner clicks
+
+        VerticalLayout {
+            HorizontalLayout {
+                height: 54px;
+                padding-left: 20px; padding-right: 16px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    Text { text: "设置"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                    Text { text: "自定义外观、应用图标与主色调，查看运行权限"; color: Theme.text-muted; font-size: 11px; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    XButton { text: "关闭"; h: 26px; clicked => { root.close(); } }
+                }
+            }
+
+            Rectangle { height: 1px; background: Theme.border; }
+
+            Rectangle {
+                background: Theme.bg;
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+
+                    XCard {
+                        height: 52px;
+                        HorizontalLayout {
+                            padding-left: 14px; padding-right: 12px;
+                            VerticalLayout {
+                                horizontal-stretch: 1; alignment: center; spacing: 1px;
+                                Text { text: "外观模式"; color: Theme.text; font-size: 12.5px; font-weight: 600; }
+                                Text { text: "选择浅色或深色界面"; color: Theme.text-muted; font-size: 10.5px; }
+                            }
+                            VerticalLayout {
+                                alignment: center; horizontal-stretch: 0;
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    XButton { text: "浅色"; primary: !Theme.dark; h: 28px; clicked => { root.toggle-dark(false); } }
+                                    XButton { text: "深色"; primary: Theme.dark; h: 28px; clicked => { root.toggle-dark(true); } }
+                                }
+                            }
+                        }
+                    }
+
+                    Text { text: "应用图标与主色调（实时生效并自动保存）"; color: Theme.text-secondary; font-size: 11.5px; font-weight: 600; }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        BrandCard {
+                            idx: 0; name: "青蓝 X 光"; tagline: "光学透视 · 窗格"; hex-label: "#0284C7";
+                            icon: Theme.icon-0; swatch-a: #0284c7; swatch-b: #38bdf8;
+                            selected: Theme.brand-index == 0;
+                            clicked => { root.select-brand(0); }
+                        }
+                        BrandCard {
+                            idx: 1; name: "冷冽石墨"; tagline: "徕卡感 · 光学框"; hex-label: "#1E293B";
+                            icon: Theme.icon-1; swatch-a: #1e293b; swatch-b: #e2e8f0;
+                            selected: Theme.brand-index == 1;
+                            clicked => { root.select-brand(1); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        BrandCard {
+                            idx: 2; name: "钛青芯片"; tagline: "硅片 · 十字准星"; hex-label: "#0F766E";
+                            icon: Theme.icon-2; swatch-a: #0f766e; swatch-b: #2dd4bf;
+                            selected: Theme.brand-index == 2;
+                            clicked => { root.select-brand(2); }
+                        }
+                        BrandCard {
+                            idx: 3; name: "极简黑白"; tagline: "玻璃棱镜 · 零彩色"; hex-label: "#18181B";
+                            icon: Theme.icon-3; swatch-a: #18181b; swatch-b: #f4f4f5;
+                            selected: Theme.brand-index == 3;
+                            clicked => { root.select-brand(3); }
+                        }
+                    }
+
+                    XCard {
+                        height: 50px;
+                        HorizontalLayout {
+                            padding-left: 14px; padding-right: 12px;
+                            VerticalLayout {
+                                horizontal-stretch: 1; alignment: center; spacing: 1px;
+                                Text { text: "权限与运行模式"; color: Theme.text; font-size: 12.5px; font-weight: 600; }
+                                Text { text: "支持完整 SMBIOS / SMART 读取，绝不捆绑 WinRing0"; color: Theme.text-muted; font-size: 10.5px; }
+                            }
+                            VerticalLayout {
+                                alignment: center; horizontal-stretch: 0;
+                                XPill {
+                                    text: root.is-elevated ? "管理员权限运行" : "普通权限运行";
+                                    bg: root.is-elevated ? Theme.emerald-soft : Theme.amber-soft;
+                                    fg: root.is-elevated ? Theme.emerald : Theme.amber;
+                                    bd: root.is-elevated ? Theme.emerald-border : Theme.amber-border;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                height: 36px; padding-left: 18px; padding-right: 18px;
+                Text { text: "X-Spec · 窗明几净 " + root.version-text; color: Theme.text-muted; font-size: 11px; horizontal-stretch: 1; vertical-alignment: center; }
+                Text { text: "MIT License · Pure Native Slint"; color: Theme.text-muted; font-size: 10.5px; font-family: Theme.font-mono; vertical-alignment: center; }
+            }
+        }
+    }
+}
+
+export component FormulaModal inherits Rectangle {
+    in property <string> breakdown-text: "";
+    callback close();
+
+    background: #00000066;
+    TouchArea { clicked => { root.close(); } }
+
+    XCard {
+        width: 520px;
+        height: 356px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        clip: true;
+        TouchArea { }
+
+        VerticalLayout {
+            HorizontalLayout {
+                height: 52px; padding-left: 20px; padding-right: 16px; alignment: center;
+                VerticalLayout {
+                    horizontal-stretch: 1; spacing: 2px;
+                    Text { text: "X-Score v1 算法说明"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                    Text { text: "公开透明、无上限、防偏科的综合跑分公式"; color: Theme.text-muted; font-size: 11px; }
+                }
+                XButton { text: "关闭"; h: 26px; clicked => { root.close(); } }
+            }
+            Rectangle { height: 1px; background: Theme.border; }
+            VerticalLayout {
+                padding: 18px; spacing: 11px;
+                Rectangle {
+                    height: 68px; border-radius: 10px; background: Theme.bg; border-width: 1px; border-color: Theme.border;
+                    VerticalLayout {
+                        padding: 12px; spacing: 5px;
+                        Text { text: "X-Score = round(0.7 × 加权算术均值 + 0.3 × 加权几何均值)"; color: Theme.accent; font-size: 11.5px; font-weight: 600; font-family: Theme.font-mono; }
+                        Text { text: "基准线 10,000 分（i5-13400 + RTX 4060），不设封顶；30% 几何平均惩罚明显短板。"; color: Theme.text-secondary; font-size: 10.5px; }
+                        Text { text: root.breakdown-text; color: Theme.text; font-size: 10.5px; font-family: Theme.font-mono; }
+                    }
+                }
+                Text { text: "子项权重与 10,000 分基准"; color: Theme.text-secondary; font-size: 11.5px; font-weight: 600; }
+                VerticalLayout {
+                    spacing: 5px;
+                    Text { text: "• GPU 计算（30%）— RTX 4060 = 10,000"; color: Theme.text; font-size: 11.5px; font-family: Theme.font-mono; }
+                    Text { text: "• CPU 多核（25%）— i5-13400 = 10,000"; color: Theme.text; font-size: 11.5px; font-family: Theme.font-mono; }
+                    Text { text: "• CPU 单核（20%）— i5-13400 = 10,000"; color: Theme.text; font-size: 11.5px; font-family: Theme.font-mono; }
+                    Text { text: "• 系统盘（15%）— 40% 顺序均值 + 60% 4K 随机"; color: Theme.text; font-size: 11.5px; font-family: Theme.font-mono; }
+                    Text { text: "• 内存（10%）— 带宽与延迟等效基准"; color: Theme.text; font-size: 11.5px; font-family: Theme.font-mono; }
+                }
+                Text { text: "段位：S+ ≥16k | S ≥13k | A+ ≥10.5k | A ≥8.5k | B+ ≥6.8k | B ≥5.2k | C+ ≥3.8k | C <3.8k"; color: Theme.text-muted; font-size: 10.5px; font-family: Theme.font-mono; }
+            }
+        }
+    }
+}
+
+export component ExportModal inherits Rectangle {
+    in property <string> model-name: "";
+    in property <string> meta-line: "";
+    in property <string> summary-cpu: "";
+    in property <string> summary-gpu: "";
+    in property <string> summary-mem: "";
+    in property <string> summary-disk: "";
+    in property <string> summary-disp: "";
+    in property <string> summary-extra: "";
+    in property <string> score-text: "--";
+    in property <string> score-tier: "X-Score v1";
+
+    callback close();
+    callback copy-markdown();
+    callback copy-battle();
+
+    background: #00000066;
+    TouchArea { clicked => { root.close(); } }
+
+    XCard {
+        width: 560px;
+        height: 364px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        clip: true;
+        TouchArea { }
+
+        VerticalLayout {
+            HorizontalLayout {
+                height: 52px; padding-left: 20px; padding-right: 16px; alignment: center;
+                VerticalLayout {
+                    horizontal-stretch: 1; spacing: 2px;
+                    Text { text: "导出配置名片"; color: Theme.text; font-size: 14px; font-weight: 600; }
+                    Text { text: "一键复制 Markdown 硬件清单或跑分战绩"; color: Theme.text-muted; font-size: 11px; }
+                }
+                XButton { text: "关闭"; h: 26px; clicked => { root.close(); } }
+            }
+            Rectangle { height: 1px; background: Theme.border; }
+            Rectangle {
+                background: Theme.bg;
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 18px;
+                    Rectangle {
+                        border-radius: 12px;
+                        background: #0f1218;
+                        border-width: 1px;
+                        border-color: #252b37;
+                        VerticalLayout {
+                            padding: 18px;
+                            spacing: 12px;
+                            HorizontalLayout {
+                                VerticalLayout {
+                                    horizontal-stretch: 1; spacing: 4px;
+                                    HorizontalLayout {
+                                        spacing: 6px; alignment: start;
+                                        Image { width: 18px; height: 18px; source: Theme.app-icon; }
+                                        Text { text: "X-Spec · 窗明几净"; color: #94a3b8; font-size: 10.5px; vertical-alignment: center; }
+                                    }
+                                    Text { text: root.model-name; color: #f3f5f8; font-size: 15.5px; font-weight: 600; overflow: elide; }
+                                    Text { text: root.meta-line; color: #94a3b8; font-size: 11px; overflow: elide; }
+                                }
+                                VerticalLayout {
+                                    alignment: start; spacing: 2px;
+                                    Text { text: root.score-text; color: Theme.accent; font-size: 20px; font-weight: 600; font-family: Theme.font-mono; horizontal-alignment: right; }
+                                    Text { text: root.score-tier; color: #94a3b8; font-size: 10px; font-family: Theme.font-mono; horizontal-alignment: right; }
+                                }
+                            }
+                            Rectangle { height: 1px; background: #222834; }
+                            HorizontalLayout {
+                                spacing: 14px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1; preferred-width: 0px; spacing: 6px;
+                                    Text { text: "CPU  " + root.summary-cpu; color: #e2e8f0; font-size: 11px; overflow: elide; }
+                                    Text { text: "内存  " + root.summary-mem; color: #e2e8f0; font-size: 11px; overflow: elide; }
+                                    Text { text: "屏幕  " + root.summary-disp; color: #e2e8f0; font-size: 11px; overflow: elide; }
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1; preferred-width: 0px; spacing: 6px;
+                                    Text { text: "显卡  " + root.summary-gpu; color: #e2e8f0; font-size: 11px; overflow: elide; }
+                                    Text { text: "存储  " + root.summary-disk; color: #e2e8f0; font-size: 11px; overflow: elide; }
+                                    Text { text: root.summary-extra; color: #e2e8f0; font-size: 11px; overflow: elide; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle { height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                height: 50px; padding-left: 18px; padding-right: 18px; spacing: 8px; alignment: end;
+                XButton { text: "复制战绩"; h: 30px; clicked => { root.copy-battle(); } }
+                XButton { text: "复制 Markdown"; primary: true; h: 30px; clicked => { root.copy-markdown(); } }
+            }
+        }
+    }
+}

@@ -1,0 +1,413 @@
+import { Theme } from "theme.slint";
+import { SpecRow, MemorySlotItem, BenchSubItem, WorkloadItem } from "types.slint";
+import { XButton, XIconButton, XNavTab } from "components.slint";
+import { OverviewPage } from "pages/overview.slint";
+import { DetailsPage } from "pages/details.slint";
+import { BenchmarkPage } from "pages/benchmark.slint";
+import { VitalsPage } from "pages/vitals.slint";
+import { SettingsModal, FormulaModal, ExportModal } from "modals.slint";
+
+export { Theme, SpecRow, MemorySlotItem, BenchSubItem, WorkloadItem }
+
+export component AppWindow inherits Window {
+    title: "X-Spec · 窗明几净";
+    icon: Theme.app-icon;
+    preferred-width: 1080px;
+    preferred-height: 720px;
+    min-width: 960px;
+    min-height: 640px;
+    background: Theme.bg;
+
+    in-out property <int> active-tab: 0; // 0:overview 1:details 2:benchmark 3:vitals
+    in-out property <bool> show-settings: false;
+    in-out property <bool> show-formula: false;
+    in-out property <bool> show-export: false;
+    in-out property <string> toast-text: "";
+    in-out property <bool> toast-visible: false;
+
+    in property <string> runtime-label: "管理员权限 · 原生采集";
+    in property <string> footer-right: "MIT";
+    in property <string> version-text: "v0.1.0";
+    in property <bool> is-elevated: true;
+
+    // Overview bindings
+    in property <bool> is-laptop: false;
+    in property <string> id-source-label: "主板型号";
+    in property <string> id-full-model: "正在采集本机硬件…";
+    in property <string> id-sku: "--";
+    in property <string> hero-meta: "";
+    in property <bool> scanning: false;
+    in property <string> cpu-badge: "";
+    in property <string> cpu-title: "";
+    in property <string> cpu-sub: "";
+    in property <string> cpu-fl: "";
+    in property <string> cpu-fr: "";
+    in property <string> gpu-badge: "";
+    in property <string> gpu-title: "";
+    in property <string> gpu-sub: "";
+    in property <string> gpu-fl: "";
+    in property <string> gpu-fr: "";
+    in property <string> mem-badge: "";
+    in property <string> mem-title: "";
+    in property <string> mem-sub: "";
+    in property <int> mem-slots-total: 0;
+    in property <int> mem-slots-used: 0;
+    in property <string> mem-fr: "";
+    in property <string> disk-badge: "";
+    in property <string> disk-title: "";
+    in property <float> disk-health: 1.0;
+    in property <string> disk-health-label: "";
+    in property <string> disk-fl: "";
+    in property <string> disk-fr: "";
+    in property <string> disp-badge: "";
+    in property <string> disp-title: "";
+    in property <string> disp-sub: "";
+    in property <string> disp-fl: "";
+    in property <string> disp-fr: "";
+    in property <string> mb-badge: "UEFI";
+    in property <string> mb-title: "";
+    in property <string> mb-sub: "";
+    in property <string> mb-fl: "";
+    in property <string> mb-fr: "";
+    in property <string> batt-status: "";
+    in property <string> batt-pct-text: "";
+    in property <string> batt-wh-text: "";
+    in property <float> batt-ratio: 1.0;
+    in property <string> batt-fl: "";
+    in property <string> batt-fr: "";
+    in property <string> exp-free-mem: "0";
+    in property <string> exp-total-mem: "0";
+    in property <string> exp-free-m2: "0";
+    in property <string> exp-free-pcie: "0";
+    in property <string> exp-mem-form: "DIMM";
+    in property <string> exp-m2-note: "";
+    in property <string> exp-total-storage: "";
+    in property <string> exp-nic: "";
+    in property <string> exp-audio: "";
+    in property <string> exp-hostname: "";
+    in property <string> exp-power-plan: "";
+    in property <string> exp-tpm: "";
+
+    // Details bindings
+    in-out property <int> detail-category: 0;
+    in property <string> primary-title: "";
+    in property <string> primary-subtitle: "";
+    in property <[SpecRow]> primary-rows: [];
+    in property <bool> has-secondary: false;
+    in property <string> secondary-title: "";
+    in property <string> secondary-subtitle: "";
+    in property <[SpecRow]> secondary-rows: [];
+    in property <[MemorySlotItem]> memory-slots: [];
+
+    // Benchmark bindings
+    in property <string> bench-total-text: "--";
+    in property <string> bench-tier-text: "";
+    in property <int> bench-tier-tone: 0;
+    in property <string> bench-positioning: "点击开始跑分，执行真实本机 CPU / 内存 / 硬盘 X-Score v1 测试";
+    in property <string> bench-breakdown: "基准线 10,000（i5-13400 + RTX 4060）· 0.7×算术 + 0.3×几何";
+    in property <bool> bench-has-result: false;
+    in property <bool> bench-running: false;
+    in property <float> bench-progress: 0.0;
+    in property <string> bench-stage-text: "";
+    in property <[BenchSubItem]> bench-sub-scores: [];
+    in property <[WorkloadItem]> bench-workloads: [];
+
+    // Vitals bindings
+    in property <bool> cpu-temp-available: false;
+    in property <string> cpu-temp-text: "--";
+    in property <image> cpu-temp-chart;
+    in property <string> cpu-clock-text: "主频 --";
+    in property <string> cpu-power-text: "功耗 --";
+    in property <string> cpu-usage-text: "0";
+    in property <image> cpu-usage-chart;
+    in property <string> fan-text: "风扇 --";
+    in property <bool> gpu-temp-available: false;
+    in property <string> gpu-temp-text: "--";
+    in property <image> gpu-temp-chart;
+    in property <string> gpu-load-text: "负载 --";
+    in property <string> gpu-power-text: "功耗 --";
+    in property <string> mem-vitals-text: "--";
+    in property <float> mem-vitals-ratio: 0.0;
+    in property <bool> stress-running: false;
+    in property <float> stress-progress: 0.0;
+    in property <int> stress-tone: 0;
+    in property <string> stress-btn-text: "开始 30s 压测";
+    in property <string> stress-title: "尚未执行散热压测";
+    in property <string> stress-detail: "对 CPU 施加 30 秒真实负载，观察持续主频稳定性。";
+    in property <string> stress-clock-stat: "--";
+
+    // Export modal bindings
+    in property <string> export-meta: "";
+    in property <string> export-cpu: "";
+    in property <string> export-gpu: "";
+    in property <string> export-mem: "";
+    in property <string> export-disk: "";
+    in property <string> export-disp: "";
+    in property <string> export-extra: "";
+
+    callback copy-identity();
+    callback refresh-hardware();
+    callback select-detail-category(int);
+    callback copy-detail-section(int);
+    callback run-benchmark();
+    callback copy-battle-report();
+    callback copy-markdown();
+    callback toggle-stress();
+    callback theme-changed(bool);
+    callback brand-changed(int);
+
+    VerticalLayout {
+        // TitleBar
+        Rectangle {
+            height: 52px;
+            vertical-stretch: 0;
+            background: Theme.surface;
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 12px;
+
+                // Left brand
+                HorizontalLayout {
+                    spacing: 9px;
+                    alignment: start;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        Image { width: 28px; height: 28px; source: Theme.app-icon; }
+                    }
+                    Text { text: "X-Spec"; color: Theme.text; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+                    Text { text: "窗明几净"; color: Theme.text-muted; font-size: 11px; vertical-alignment: center; }
+                }
+
+                // Center segmented tabs
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Rectangle {
+                        height: 34px;
+                        border-radius: 9px;
+                        background: Theme.surface-muted;
+                        HorizontalLayout {
+                            padding: 3px;
+                            spacing: 2px;
+                            XNavTab { label: "硬件概览"; active: root.active-tab == 0; clicked => { root.active-tab = 0; } }
+                            XNavTab { label: "详细规格"; active: root.active-tab == 1; clicked => { root.active-tab = 1; } }
+                            XNavTab { label: "快速跑分"; active: root.active-tab == 2; clicked => { root.active-tab = 2; } }
+                            XNavTab { label: "实时与散热"; active: root.active-tab == 3; clicked => { root.active-tab = 3; } }
+                        }
+                    }
+                }
+
+                // Right actions
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: end;
+                    horizontal-stretch: 1;
+                    VerticalLayout {
+                        alignment: center; horizontal-stretch: 0;
+                        XButton { text: "导出配置"; h: 30px; clicked => { root.show-export = true; } }
+                    }
+                    VerticalLayout {
+                        alignment: center; horizontal-stretch: 0;
+                        XIconButton {
+                            icon-kind: Theme.dark ? "sun" : "moon";
+                            clicked => { root.theme-changed(!Theme.dark); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center; horizontal-stretch: 0;
+                        XIconButton {
+                            icon-kind: "gear";
+                            active: root.show-settings;
+                            clicked => { root.show-settings = true; }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border; vertical-stretch: 0; }
+
+        // Main Workspace (strict zero-scroll)
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            background: Theme.bg;
+
+            HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-top: 14px;
+                padding-bottom: 12px;
+
+                if root.active-tab == 0 : OverviewPage {
+                    horizontal-stretch: 1;
+                    is-laptop: root.is-laptop;
+                    id-source-label: root.id-source-label;
+                    id-full-model: root.id-full-model;
+                    id-sku: root.id-sku;
+                    hero-meta: root.hero-meta;
+                    scanning: root.scanning;
+                    cpu-badge: root.cpu-badge; cpu-title: root.cpu-title; cpu-sub: root.cpu-sub; cpu-fl: root.cpu-fl; cpu-fr: root.cpu-fr;
+                    gpu-badge: root.gpu-badge; gpu-title: root.gpu-title; gpu-sub: root.gpu-sub; gpu-fl: root.gpu-fl; gpu-fr: root.gpu-fr;
+                    mem-badge: root.mem-badge; mem-title: root.mem-title; mem-sub: root.mem-sub; mem-slots-total: root.mem-slots-total; mem-slots-used: root.mem-slots-used; mem-fr: root.mem-fr;
+                    disk-badge: root.disk-badge; disk-title: root.disk-title; disk-health: root.disk-health; disk-health-label: root.disk-health-label; disk-fl: root.disk-fl; disk-fr: root.disk-fr;
+                    disp-badge: root.disp-badge; disp-title: root.disp-title; disp-sub: root.disp-sub; disp-fl: root.disp-fl; disp-fr: root.disp-fr;
+                    mb-badge: root.mb-badge; mb-title: root.mb-title; mb-sub: root.mb-sub; mb-fl: root.mb-fl; mb-fr: root.mb-fr;
+                    batt-status: root.batt-status; batt-pct-text: root.batt-pct-text; batt-wh-text: root.batt-wh-text; batt-ratio: root.batt-ratio; batt-fl: root.batt-fl; batt-fr: root.batt-fr;
+                    exp-free-mem: root.exp-free-mem; exp-total-mem: root.exp-total-mem; exp-free-m2: root.exp-free-m2; exp-free-pcie: root.exp-free-pcie;
+                    exp-mem-form: root.exp-mem-form; exp-m2-note: root.exp-m2-note; exp-total-storage: root.exp-total-storage;
+                    exp-nic: root.exp-nic; exp-audio: root.exp-audio; exp-hostname: root.exp-hostname; exp-power-plan: root.exp-power-plan; exp-tpm: root.exp-tpm;
+                    copy-identity => { root.copy-identity(); }
+                    refresh => { root.refresh-hardware(); }
+                    inspect-category(cat) => {
+                        root.detail-category = cat;
+                        root.select-detail-category(cat);
+                        root.active-tab = 1;
+                    }
+                }
+
+                if root.active-tab == 1 : DetailsPage {
+                    horizontal-stretch: 1;
+                    active-category: root.detail-category;
+                    has-battery: root.is-laptop;
+                    primary-title: root.primary-title;
+                    primary-subtitle: root.primary-subtitle;
+                    primary-rows: root.primary-rows;
+                    has-secondary: root.has-secondary;
+                    secondary-title: root.secondary-title;
+                    secondary-subtitle: root.secondary-subtitle;
+                    secondary-rows: root.secondary-rows;
+                    memory-slots: root.memory-slots;
+                    select-category(cat) => {
+                        root.detail-category = cat;
+                        root.select-detail-category(cat);
+                    }
+                    copy-section(idx) => { root.copy-detail-section(idx); }
+                }
+
+                if root.active-tab == 2 : BenchmarkPage {
+                    horizontal-stretch: 1;
+                    total-score-text: root.bench-total-text;
+                    tier-text: root.bench-tier-text;
+                    tier-tone: root.bench-tier-tone;
+                    positioning: root.bench-positioning;
+                    breakdown: root.bench-breakdown;
+                    has-result: root.bench-has-result;
+                    running: root.bench-running;
+                    progress: root.bench-progress;
+                    stage-text: root.bench-stage-text;
+                    sub-scores: root.bench-sub-scores;
+                    workloads: root.bench-workloads;
+                    run-benchmark => { root.run-benchmark(); }
+                    open-formula => { root.show-formula = true; }
+                    copy-report => { root.copy-battle-report(); }
+                }
+
+                if root.active-tab == 3 : VitalsPage {
+                    horizontal-stretch: 1;
+                    cpu-model: root.cpu-title;
+                    cpu-cores-text: root.cpu-sub;
+                    gpu-model: root.gpu-title;
+                    cpu-temp-available: root.cpu-temp-available;
+                    cpu-temp-text: root.cpu-temp-text;
+                    cpu-temp-chart: root.cpu-temp-chart;
+                    cpu-clock-text: root.cpu-clock-text;
+                    cpu-power-text: root.cpu-power-text;
+                    cpu-usage-text: root.cpu-usage-text;
+                    cpu-usage-chart: root.cpu-usage-chart;
+                    fan-text: root.fan-text;
+                    gpu-temp-available: root.gpu-temp-available;
+                    gpu-temp-text: root.gpu-temp-text;
+                    gpu-temp-chart: root.gpu-temp-chart;
+                    gpu-load-text: root.gpu-load-text;
+                    gpu-power-text: root.gpu-power-text;
+                    mem-text: root.mem-vitals-text;
+                    mem-ratio: root.mem-vitals-ratio;
+                    stress-running: root.stress-running;
+                    stress-progress: root.stress-progress;
+                    stress-tone: root.stress-tone;
+                    stress-btn-text: root.stress-btn-text;
+                    stress-title: root.stress-title;
+                    stress-detail: root.stress-detail;
+                    stress-clock-stat: root.stress-clock-stat;
+                    toggle-stress => { root.toggle-stress(); }
+                }
+            }
+        }
+
+        Rectangle { height: 1px; background: Theme.border; vertical-stretch: 0; }
+
+        // Status Footer
+        Rectangle {
+            height: 30px;
+            vertical-stretch: 0;
+            background: Theme.surface;
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 8px;
+                Rectangle {
+                    width: 6px; height: 6px; y: 12px; border-radius: 3px;
+                    horizontal-stretch: 0;
+                    background: root.is-elevated ? Theme.emerald : Theme.amber;
+                }
+                Text { text: root.runtime-label; color: Theme.text-muted; font-size: 10.5px; horizontal-stretch: 1; vertical-alignment: center; }
+                Text { text: root.footer-right; color: Theme.text-muted; font-size: 10.5px; font-family: Theme.font-mono; vertical-alignment: center; }
+            }
+        }
+    }
+
+    // Overlay Modals
+    if root.show-settings : SettingsModal {
+        width: 100%; height: 100%;
+        version-text: root.version-text;
+        is-elevated: root.is-elevated;
+        close => { root.show-settings = false; }
+        toggle-dark(d) => { root.theme-changed(d); }
+        select-brand(idx) => { root.brand-changed(idx); }
+    }
+
+    if root.show-formula : FormulaModal {
+        width: 100%; height: 100%;
+        breakdown-text: root.bench-breakdown;
+        close => { root.show-formula = false; }
+    }
+
+    if root.show-export : ExportModal {
+        width: 100%; height: 100%;
+        model-name: root.id-full-model;
+        meta-line: root.export-meta;
+        summary-cpu: root.export-cpu;
+        summary-gpu: root.export-gpu;
+        summary-mem: root.export-mem;
+        summary-disk: root.export-disk;
+        summary-disp: root.export-disp;
+        summary-extra: root.export-extra;
+        score-text: root.bench-total-text;
+        score-tier: root.bench-has-result ? root.bench-tier-text : "X-Score v1";
+        close => { root.show-export = false; }
+        copy-markdown => { root.copy-markdown(); }
+        copy-battle => { root.copy-battle-report(); }
+    }
+
+    // Floating Toast
+    if root.toast-visible : Rectangle {
+        y: parent.height - 84px;
+        x: (parent.width - self.width) / 2;
+        height: 34px;
+        border-radius: 8px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            alignment: center;
+            Text { text: root.toast-text; color: Theme.text; font-size: 12px; font-weight: 500; vertical-alignment: center; }
+        }
+    }
+}
