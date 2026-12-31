@@ -1,0 +1,10 @@
+{
+  "name": "@speclens/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SpecLens desktop application skeleton (Tauri v2 + Rust). Phase 2 implementation pending UI sign-off.",
+  "dependencies": {
+    "@speclens/contracts": "workspace:*"
+  }
+}

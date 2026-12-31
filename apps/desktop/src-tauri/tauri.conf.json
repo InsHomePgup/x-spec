@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SpecLens",
+  "version": "0.1.0",
+  "identifier": "com.speclens.app",
+  "build": {
+    "frontendDist": "../../../design/studio/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SpecLens",
+        "width": 1080,
+        "height": 720,
+        "minWidth": 880,
+        "minHeight": 600,
+        "resizable": true
+      }
+    ]
+  }
+}
