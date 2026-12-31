@@ -12,6 +12,7 @@ const props = defineProps<{
   title: string
   subtitle?: string
   rows: SpecRow[]
+  compact?: boolean
 }>()
 
 const copied = ref(false)
@@ -34,14 +35,14 @@ async function copySection() {
 </script>
 
 <template>
-  <section class="xs-card overflow-hidden">
+  <section class="xs-card min-w-0 overflow-hidden">
     <div
-      class="flex items-center justify-between gap-3 border-b px-4 py-3"
+      class="flex items-center justify-between gap-3 border-b px-4 py-2.5"
       style="border-color: var(--xs-border-subtle)"
     >
       <div class="min-w-0">
-        <h3 class="truncate text-[13.5px] font-semibold" style="color: var(--xs-text)">{{ title }}</h3>
-        <p v-if="subtitle" class="mt-0.5 truncate text-[11.5px]" style="color: var(--xs-text-muted)">
+        <h3 class="truncate text-[13px] font-semibold" style="color: var(--xs-text)">{{ title }}</h3>
+        <p v-if="subtitle" class="mt-0.5 truncate text-[11px]" style="color: var(--xs-text-muted)">
           {{ subtitle }}
         </p>
       </div>
@@ -61,13 +62,15 @@ async function copySection() {
       <div
         v-for="row in rows"
         :key="row.label"
-        class="grid grid-cols-1 gap-1 px-4 py-2.5 text-[12.5px] sm:grid-cols-[180px_1fr] sm:items-center sm:gap-4"
+        class="grid grid-cols-1 gap-1 px-4 py-2 text-[12px] sm:items-center sm:gap-3"
+        :class="compact ? 'sm:grid-cols-[120px_1fr]' : 'sm:grid-cols-[180px_1fr]'"
         style="border-color: var(--xs-border-subtle)"
       >
-        <dt style="color: var(--xs-text-muted)">{{ row.label }}</dt>
+        <dt class="truncate" style="color: var(--xs-text-muted)">{{ row.label }}</dt>
         <dd
-          class="break-words font-medium"
-          :class="row.mono ? 'font-mono-num text-[12px]' : 'tabular-nums'"
+          class="truncate font-medium"
+          :class="row.mono ? 'font-mono-num text-[11.5px]' : 'tabular-nums'"
+          :title="row.value"
           style="color: var(--xs-text)"
         >
           {{ row.value }}

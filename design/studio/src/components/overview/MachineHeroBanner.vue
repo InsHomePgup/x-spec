@@ -35,7 +35,7 @@ async function copyIdentity() {
 </script>
 
 <template>
-  <section class="xs-card flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+  <section class="xs-card flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
     <div class="flex min-w-0 flex-1 items-center gap-3.5">
       <div
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"

@@ -13,33 +13,32 @@ function barColor(score: number): string {
 </script>
 
 <template>
-  <section class="grid grid-cols-1 gap-3 md:grid-cols-2">
+  <section class="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
     <div
       v-for="item in subScores"
       :key="item.key"
-      class="xs-card flex flex-col justify-between p-4"
+      class="xs-card flex min-w-0 flex-col justify-between p-3.5"
     >
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="text-[12px] font-medium" style="color: var(--xs-text-muted)">{{ item.label }}</p>
-          <p class="mt-1 font-mono-num text-[18px] font-semibold tracking-tight" style="color: var(--xs-text)">
-            {{ item.primaryMetric }}
-          </p>
-          <p class="mt-0.5 text-[11.5px]" style="color: var(--xs-text-secondary)">{{ item.secondaryMetric }}</p>
-        </div>
-        <div class="text-right">
-          <span class="font-mono-num text-[20px] font-semibold leading-none" :style="{ color: barColor(item.score) }">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate text-[11.5px] font-medium" style="color: var(--xs-text-muted)">{{ item.label }}</span>
+          <span class="font-mono-num text-[15px] font-semibold leading-none" :style="{ color: barColor(item.score) }">
             {{ item.score }}
           </span>
-          <p class="mt-1 text-[10.5px] tabular-nums" style="color: var(--xs-text-muted)">超过 {{ item.percentile }}%</p>
         </div>
+        <p class="mt-2 truncate font-mono-num text-[14.5px] font-semibold tracking-tight" style="color: var(--xs-text)">
+          {{ item.primaryMetric }}
+        </p>
+        <p class="mt-1 truncate text-[11px]" :title="item.secondaryMetric" style="color: var(--xs-text-secondary)">
+          {{ item.secondaryMetric }}
+        </p>
       </div>
 
-      <div class="mt-3.5 border-t pt-2.5" style="border-color: var(--xs-border-subtle)">
-        <div class="flex items-center justify-between text-[11px]">
-          <span style="color: var(--xs-text-muted)">{{ item.reference.label }}</span>
+      <div class="mt-3 border-t pt-2" style="border-color: var(--xs-border-subtle)">
+        <div class="flex items-center justify-between gap-1 text-[10.5px]">
+          <span class="truncate" style="color: var(--xs-text-muted)">{{ item.reference.label }}</span>
           <span
-            class="font-mono-num font-medium"
+            class="shrink-0 font-mono-num font-medium"
             :style="{ color: item.reference.percentOfRef >= 100 ? 'var(--xs-emerald)' : 'var(--xs-amber)' }"
           >
             {{ item.reference.note }}
@@ -54,6 +53,7 @@ function barColor(score: number): string {
             }"
           />
         </div>
+        <p class="mt-1 text-[10px] tabular-nums" style="color: var(--xs-text-muted)">超过 {{ item.percentile }}% 设备</p>
       </div>
     </div>
   </section>

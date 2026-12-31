@@ -25,8 +25,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-[1040px] flex-col gap-3.5">
-    <section class="xs-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[12px]">
+  <div class="mx-auto flex max-w-[1040px] flex-col gap-3">
+    <section class="xs-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[12px]">
       <div class="flex items-center gap-2.5">
         <ShieldCheck v-if="sensorMode === 'deep'" class="h-4 w-4 shrink-0" style="color: var(--xs-emerald)" />
         <ShieldOff v-else class="h-4 w-4 shrink-0" style="color: var(--xs-amber)" />
@@ -97,7 +97,7 @@ const emit = defineEmits<{
       />
     </section>
 
-    <section class="xs-card flex flex-wrap items-center justify-between gap-4 px-4 py-3 text-[12px] tabular-nums">
+    <section class="xs-card flex flex-wrap items-center justify-between gap-4 px-4 py-2.5 text-[12px] tabular-nums">
       <div class="flex items-center gap-3">
         <span class="font-medium" style="color: var(--xs-text)">当前内存占用</span>
         <span class="font-mono-num" style="color: var(--xs-text-secondary)">

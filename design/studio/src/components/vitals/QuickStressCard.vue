@@ -45,7 +45,7 @@ const verdictStyle = computed(() => {
 </script>
 
 <template>
-  <section class="xs-card flex flex-col gap-3.5 p-5">
+  <section class="xs-card flex flex-col gap-3 p-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h3 class="text-[14px] font-semibold" style="color: var(--xs-text)">极速散热压测（30 秒）</h3>
@@ -86,7 +86,7 @@ const verdictStyle = computed(() => {
     </div>
 
     <div
-      class="flex flex-col gap-3 rounded-xl border p-3.5 sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-2.5 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between"
       :style="{ background: verdictStyle.bg, borderColor: verdictStyle.border }"
     >
       <div class="flex items-start gap-2.5">

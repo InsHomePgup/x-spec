@@ -164,12 +164,13 @@ const osRows = computed<SpecRow[]>(() => [
 
     <SpecTableCard v-if="active === 'cpu'" title="处理器规格" subtitle="来自 CPUID 与系统拓扑接口" :rows="cpuRows" />
 
-    <template v-else-if="active === 'gpu'">
+    <div v-else-if="active === 'gpu'" :class="profile.gpus.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'">
       <SpecTableCard
         v-for="gpu in profile.gpus"
         :key="gpu.model"
         :title="gpu.model"
         :subtitle="gpu.kind === 'discrete' ? '独立显卡 · DXGI 主适配器' : '集成核显'"
+        :compact="profile.gpus.length > 1"
         :rows="[
           { label: '制造商', value: gpu.vendor },
           { label: '显存', value: `${gpu.vramGb} GB ${gpu.vramType}`, mono: true },
@@ -179,62 +180,62 @@ const osRows = computed<SpecRow[]>(() => [
           { label: 'DirectX 支持', value: gpu.directXLevel, mono: true },
         ]"
       />
-    </template>
+    </div>
 
     <template v-else-if="active === 'memory'">
       <SpecTableCard title="内存控制器摘要" subtitle="来自 SMBIOS Type 16 / 17" :rows="memorySummaryRows" />
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <div
           v-for="mod in profile.memory.modules"
           :key="mod.slotLabel"
-          class="xs-card p-4"
+          class="xs-card min-w-0 p-3"
         >
-          <div class="flex items-center justify-between">
-            <span class="font-mono-num text-[12px] font-semibold" style="color: var(--xs-text)">{{ mod.slotLabel }}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate font-mono-num text-[11.5px] font-semibold" style="color: var(--xs-text)">{{ mod.slotLabel }}</span>
             <span
-              class="rounded px-1.5 py-0.5 text-[10.5px] font-medium"
+              class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
               :style="
                 mod.occupied
                   ? { background: 'var(--xs-accent-soft)', color: 'var(--xs-accent)' }
                   : { background: 'var(--xs-surface-muted)', color: 'var(--xs-text-muted)' }
               "
             >
-              {{ mod.occupied ? `${mod.capacityGb} GB` : '空插槽' }}
+              {{ mod.occupied ? `${mod.capacityGb} GB` : '空槽' }}
             </span>
           </div>
           <template v-if="mod.occupied">
-            <p class="mt-2 text-[12.5px] font-medium" style="color: var(--xs-text)">{{ mod.manufacturer ?? '未知厂商' }}</p>
-            <p class="mt-0.5 font-mono-num text-[11.5px]" style="color: var(--xs-text-muted)">
+            <p class="mt-1.5 truncate text-[12px] font-medium" style="color: var(--xs-text)">{{ mod.manufacturer ?? '未知厂商' }}</p>
+            <p class="mt-0.5 truncate font-mono-num text-[11px]" style="color: var(--xs-text-muted)">
               {{ mod.partNumber ?? mod.formFactor ?? '内存模块' }}
             </p>
-            <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] tabular-nums" style="color: var(--xs-text-secondary)">
-              <span>当前 {{ mod.currentSpeedMt }} MT/s</span>
-              <span>标称 {{ mod.ratedSpeedMt }} MT/s</span>
+            <div class="mt-2 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] tabular-nums" style="color: var(--xs-text-secondary)">
+              <span>{{ mod.currentSpeedMt }} MT/s</span>
               <span v-if="mod.timings">{{ mod.timings }}</span>
             </div>
           </template>
-          <p v-else class="mt-2 text-[12px]" style="color: var(--xs-text-muted)">空余插槽，可用于容量或通道扩展。</p>
+          <p v-else class="mt-1.5 text-[11.5px]" style="color: var(--xs-text-muted)">可用于扩容或组成双通道。</p>
         </div>
       </div>
     </template>
 
-    <template v-else-if="active === 'storage'">
+    <div v-else-if="active === 'storage'" :class="profile.storage.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'">
       <SpecTableCard
         v-for="drive in profile.storage"
         :key="drive.model"
         :title="drive.model"
         :subtitle="`${drive.isSystemDrive ? '系统盘 · ' : ''}${drive.interfaceType} · ${drive.protocol}`"
+        :compact="profile.storage.length > 1"
         :rows="[
           { label: '容量 / 已用', value: `${drive.usedGb} GB / ${drive.capacityGb} GB`, mono: true },
-          { label: 'PCIe 链路', value: `${drive.pcieCurrent}（硬件支持 ${drive.pcieMax}）`, mono: true },
-          { label: 'SMART 剩余寿命', value: `${drive.healthPercent}%`, mono: true },
+          { label: 'PCIe 链路', value: `${drive.pcieCurrent}（支持 ${drive.pcieMax}）`, mono: true },
+          { label: 'SMART 寿命', value: `${drive.healthPercent}%`, mono: true },
           { label: '通电时间', value: `${drive.powerOnHours.toLocaleString('en-US')} 小时`, mono: true },
-          { label: '累计写入量 (TBW)', value: `${drive.totalBytesWrittenTb} TB`, mono: true },
+          { label: '累计写入 (TBW)', value: `${drive.totalBytesWrittenTb} TB`, mono: true },
           { label: '当前温度', value: drive.temperatureC !== null ? `${drive.temperatureC} °C` : '不可用', mono: true },
           { label: '固件版本', value: drive.firmware, mono: true },
         ]"
       />
-    </template>
+    </div>
 
     <template v-else-if="active === 'display'">
       <SpecTableCard

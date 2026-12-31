@@ -41,7 +41,7 @@ const memoryUpgradeLabel = computed(() => {
   <section v-if="profile.battery?.present" class="grid grid-cols-1 gap-3 md:grid-cols-2">
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'battery')"
     >
       <div class="flex items-center justify-between gap-3">
@@ -81,7 +81,7 @@ const memoryUpgradeLabel = computed(() => {
 
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'expansion')"
     >
       <div class="flex items-center justify-between gap-3">
@@ -117,7 +117,7 @@ const memoryUpgradeLabel = computed(() => {
   <section v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'expansion')"
     >
       <div class="flex items-center justify-between">
@@ -156,7 +156,7 @@ const memoryUpgradeLabel = computed(() => {
 
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'expansion')"
     >
       <div class="flex items-center justify-between">

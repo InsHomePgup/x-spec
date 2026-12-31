@@ -40,7 +40,7 @@ function formatCapacity(gb: number): string {
     <!-- CPU -->
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'cpu')"
     >
       <div>
@@ -66,7 +66,7 @@ function formatCapacity(gb: number): string {
     <!-- GPU -->
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'gpu')"
     >
       <div>
@@ -97,7 +97,7 @@ function formatCapacity(gb: number): string {
     <!-- Memory -->
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'memory')"
     >
       <div>
@@ -143,7 +143,7 @@ function formatCapacity(gb: number): string {
     <!-- Storage -->
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'storage')"
     >
       <div>
@@ -179,7 +179,7 @@ function formatCapacity(gb: number): string {
     <!-- Display -->
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'display')"
     >
       <div>
@@ -208,7 +208,7 @@ function formatCapacity(gb: number): string {
     <!-- Motherboard & BIOS (always visible on both laptop & desktop) -->
     <button
       type="button"
-      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-4 text-left transition-colors hover:border-[var(--xs-accent-border)]"
+      class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
       @click="emit('inspect-category', 'motherboard')"
     >
       <div>

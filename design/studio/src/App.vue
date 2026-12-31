@@ -43,8 +43,8 @@ function openDetailsCategory(category: string) {
     />
 
     <div
-      class="flex min-h-0 flex-1 items-center justify-center overflow-auto"
-      :class="xs.viewportPreset.value === 'full' ? 'p-0' : 'p-4 md:p-6'"
+      class="flex min-h-0 flex-1 items-center justify-center overflow-hidden"
+      :class="xs.viewportPreset.value === 'full' ? 'p-0' : 'p-3'"
     >
       <div
         class="flex flex-col overflow-hidden transition-all duration-200"
@@ -59,7 +59,7 @@ function openDetailsCategory(category: string) {
           @toggle-theme="toggleTheme"
         />
 
-        <main class="xs-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <main class="min-h-0 flex-1 overflow-hidden px-5 py-3.5">
           <div v-if="!xs.profile.value" class="flex h-full items-center justify-center text-[13px]" style="color: var(--xs-text-muted)">
             正在加载模拟硬件快照…
           </div>
@@ -68,11 +68,9 @@ function openDetailsCategory(category: string) {
             v-else-if="xs.activeTab.value === 'overview'"
             :profile="xs.profile.value"
             :scanning="xs.scanning.value"
-            :composite-score="xs.benchmarkResult.value?.compositeScore ?? null"
             @rescan="xs.rescan"
             @toast="xs.showToast"
             @open-details="openDetailsCategory"
-            @open-benchmark="xs.activeTab.value = 'benchmark'"
           />
 
           <DetailsView
