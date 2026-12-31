@@ -1,0 +1,37 @@
+{
+  "$schema": "https://unpkg.com/release-it@21/schema/release-it.json",
+  "git": {
+    "requireBranch": "main",
+    "requireCleanWorkingDir": true,
+    "commitMessage": "chore(release): v${version}",
+    "tagName": "v${version}",
+    "tagAnnotation": "v${version}",
+    "push": true
+  },
+  "npm": {
+    "publish": false
+  },
+  "github": {
+    "release": true
+  },
+  "hooks": {
+    "after:bump": "python3 -c \"import json, pathlib, re; v='${version}'; [p.write_text(re.sub(r'\\\"version\\\":\\s*\\\"[^\\\"]+\\\"', f'\\\"version\\\": \\\"{v}\\\"', p.read_text(), count=1)) for p in map(pathlib.Path, ('packages/contracts/package.json', 'design/studio/package.json', 'apps/desktop/package.json', 'apps/desktop/src-tauri/tauri.conf.json')) if p.exists()]; c=pathlib.Path('apps/desktop/src-tauri/Cargo.toml'); c.exists() and c.write_text(re.sub(r'(?m)^version = \\\"[^\\\"]+\\\"', f'version = \\\"{v}\\\"', c.read_text(), count=1))\"",
+    "before:git:release": "git add CHANGELOG.md packages/contracts/package.json design/studio/package.json apps/desktop/package.json apps/desktop/src-tauri/tauri.conf.json apps/desktop/src-tauri/Cargo.toml"
+  },
+  "plugins": {
+    "@release-it/conventional-changelog": {
+      "infile": "CHANGELOG.md",
+      "header": "# 更新日志",
+      "preset": {
+        "name": "conventionalcommits",
+        "types": [
+          { "type": "feat", "section": "新功能" },
+          { "type": "fix", "section": "修复" },
+          { "type": "perf", "section": "性能" },
+          { "type": "revert", "section": "回退" },
+          { "type": "docs", "section": "文档" }
+        ]
+      }
+    }
+  }
+}

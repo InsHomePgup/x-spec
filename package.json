@@ -1,0 +1,30 @@
+{
+  "name": "speclens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "description": "Minimalist Windows hardware inspection, health diagnostics, and quick-benchmark tool.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/InsHomePgup/speclens.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:design": "pnpm --filter @speclens/design-studio dev",
+    "build:design": "pnpm --filter @speclens/design-studio build",
+    "preview:design": "pnpm --filter @speclens/design-studio preview",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "build": "pnpm --filter @speclens/contracts typecheck && pnpm --filter @speclens/design-studio build",
+    "release": "release-it",
+    "release:dry": "release-it --dry-run"
+  },
+  "devDependencies": {
+    "@release-it/conventional-changelog": "^12.0.2",
+    "release-it": "^21.3.0",
+    "typescript": "~6.0.2"
+  }
+}

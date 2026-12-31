@@ -1,0 +1,7 @@
+packages:
+  - "packages/*"
+  - "design/*"
+  - "apps/*"
+
+allowBuilds:
+  esbuild: true
