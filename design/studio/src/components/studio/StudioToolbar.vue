@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { MOCK_SCENARIOS, type MockScenarioId, type SensorAccessMode } from '@x-spec/contracts'
-import { Monitor, Moon, ShieldCheck, ShieldOff, Sun } from 'lucide-vue-next'
+import { MOCK_SCENARIOS, type MockScenarioId } from '@x-spec/contracts'
+import { Monitor, Moon, Sun } from 'lucide-vue-next'
 import type { ViewportPreset } from '../../composables/useXSpec'
 import type { ThemeMode } from '../../composables/useTheme'
 
 defineProps<{
   scenarioId: MockScenarioId
   viewportPreset: ViewportPreset
-  sensorMode: SensorAccessMode
   theme: ThemeMode
   disabled?: boolean
 }>()
@@ -15,7 +14,6 @@ defineProps<{
 const emit = defineEmits<{
   'update:scenario': [id: MockScenarioId]
   'update:viewport': [preset: ViewportPreset]
-  'update:sensor': [mode: SensorAccessMode]
   'toggle-theme': []
 }>()
 
@@ -76,22 +74,6 @@ const VIEWPORTS: { id: ViewportPreset; label: string }[] = [
           {{ vp.label }}
         </button>
       </div>
-
-      <button
-        type="button"
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 transition-colors"
-        :style="
-          sensorMode === 'deep'
-            ? { background: 'var(--xs-emerald-soft)', borderColor: 'var(--xs-emerald-border)', color: 'var(--xs-emerald)' }
-            : { background: 'var(--xs-surface-muted)', borderColor: 'var(--xs-border)', color: 'var(--xs-text-secondary)' }
-        "
-        :title="sensorMode === 'deep' ? '当前模拟授权 PawnIO 深度传感' : '当前模拟无驱动基础模式'"
-        @click="emit('update:sensor', sensorMode === 'deep' ? 'basic' : 'deep')"
-      >
-        <ShieldCheck v-if="sensorMode === 'deep'" class="h-3.5 w-3.5" />
-        <ShieldOff v-else class="h-3.5 w-3.5" />
-        <span>{{ sensorMode === 'deep' ? '深度传感' : '基础无驱动' }}</span>
-      </button>
 
       <button
         type="button"

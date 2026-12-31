@@ -55,11 +55,10 @@ const gradientId = computed(() => `xs-grad-${props.title.replace(/\s+/g, '-')}`)
       <div class="shrink-0 text-right">
         <span
           v-if="!unavailableReason"
-          class="font-mono-num text-[22px] font-semibold leading-none tracking-tight"
+          class="inline-flex items-baseline font-mono-num text-[22px] font-semibold leading-none tracking-tight"
           style="color: var(--xs-text)"
         >
-          {{ valueLabel }}
-          <span v-if="unit" class="ml-0.5 text-[12px] font-medium" style="color: var(--xs-text-muted)">{{ unit }}</span>
+          {{ valueLabel }}<span v-if="unit" class="ml-0.5 text-[12px] font-medium" style="color: var(--xs-text-muted)">{{ unit }}</span>
         </span>
         <span
           v-else

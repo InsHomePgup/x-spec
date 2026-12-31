@@ -37,12 +37,10 @@ function openDetailsCategory(category: string) {
     <StudioToolbar
       :scenario-id="xs.scenarioId.value"
       :viewport-preset="xs.viewportPreset.value"
-      :sensor-mode="xs.sensorMode.value"
       :theme="theme"
       :disabled="xs.benchmarkProgress.value.running"
       @update:scenario="xs.loadScenario"
       @update:viewport="xs.viewportPreset.value = $event"
-      @update:sensor="xs.setSensorMode"
       @toggle-theme="toggleTheme"
     />
 
@@ -51,6 +49,7 @@ function openDetailsCategory(category: string) {
       :class="xs.viewportPreset.value === 'full' ? 'p-0' : 'p-3'"
     >
       <div
+        data-app-window
         class="flex flex-col overflow-hidden transition-all duration-200"
         :class="frameClass"
         style="background: var(--xs-bg); box-shadow: var(--xs-window-shadow)"
@@ -65,7 +64,7 @@ function openDetailsCategory(category: string) {
           @toggle-theme="toggleTheme"
         />
 
-        <main class="min-h-0 flex-1 overflow-hidden px-5 py-3.5">
+        <main data-app-main class="min-h-0 flex-1 overflow-hidden px-5 py-3.5">
           <div v-if="!xs.profile.value" class="flex h-full items-center justify-center text-[13px]" style="color: var(--xs-text-muted)">
             正在加载模拟硬件快照…
           </div>
@@ -97,11 +96,9 @@ function openDetailsCategory(category: string) {
           <VitalsView
             v-else-if="xs.activeTab.value === 'vitals'"
             :profile="xs.profile.value"
-            :sensor-mode="xs.sensorMode.value"
             :history="xs.vitalsHistory.value"
             :latest="xs.latestVitals.value"
             :stress-snapshot="xs.stressSnapshot.value"
-            @update:sensor="xs.setSensorMode"
             @start-stress="xs.startStressTest"
             @stop-stress="xs.stopStressTest"
           />
@@ -112,8 +109,8 @@ function openDetailsCategory(category: string) {
           style="background: var(--xs-surface); border-color: var(--xs-border); color: var(--xs-text-muted)"
         >
           <div class="flex items-center gap-2 truncate">
-            <span class="inline-block h-1.5 w-1.5 rounded-full" :style="{ background: xs.sensorMode.value === 'deep' ? 'var(--xs-emerald)' : 'var(--xs-amber)' }" />
-            <span class="truncate">{{ xs.sensorMode.value === 'deep' ? '深度传感（Mock）' : '基础无驱动（Mock）' }}</span>
+            <span class="inline-block h-1.5 w-1.5 rounded-full" style="background: var(--xs-emerald)" />
+            <span class="truncate">管理员模式（Mock）</span>
           </div>
           <span class="shrink-0 font-mono-num">
             {{ xs.profile.value?.category === 'laptop' ? '笔记本' : '台式机' }} · 采集于 {{ xs.profile.value?.collectedAt ?? '--' }} · MIT
@@ -137,11 +134,9 @@ function openDetailsCategory(category: string) {
       :open="settingsOpen"
       :theme="theme"
       :brand-preset="brandPresetId"
-      :sensor-mode="xs.sensorMode.value"
       @close="settingsOpen = false"
       @update:theme="setTheme"
       @update:brand="(id) => { setBrandPreset(id); xs.showToast('已切换应用图标与主色调') }"
-      @update:sensor="xs.setSensorMode"
     />
 
     <Transition

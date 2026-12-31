@@ -19,11 +19,13 @@
     "preview:design": "pnpm --filter @x-spec/design-studio preview",
     "typecheck": "pnpm -r --if-present typecheck",
     "build": "pnpm --filter @x-spec/contracts typecheck && pnpm --filter @x-spec/design-studio build",
+    "audit:ui": "node scripts/ui-audit.mjs",
     "release": "release-it",
     "release:dry": "release-it --dry-run"
   },
   "devDependencies": {
     "@release-it/conventional-changelog": "^12.0.2",
+    "playwright-core": "^1.66.1",
     "release-it": "^21.3.0",
     "typescript": "~6.0.2"
   }

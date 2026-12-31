@@ -1,24 +1,21 @@
 <script setup lang="ts">
 import type {
   HardwareProfile,
-  SensorAccessMode,
   StressTestSnapshot,
   VitalsSample,
 } from '@x-spec/contracts'
-import { ShieldCheck, ShieldOff } from 'lucide-vue-next'
+import { ShieldCheck } from 'lucide-vue-next'
 import MetricSparklineCard from '../components/vitals/MetricSparklineCard.vue'
 import QuickStressCard from '../components/vitals/QuickStressCard.vue'
 
 defineProps<{
   profile: HardwareProfile
-  sensorMode: SensorAccessMode
   history: VitalsSample[]
   latest: VitalsSample | null
   stressSnapshot: StressTestSnapshot
 }>()
 
 const emit = defineEmits<{
-  'update:sensor': [mode: SensorAccessMode]
   'start-stress': []
   'stop-stress': []
 }>()
@@ -26,32 +23,13 @@ const emit = defineEmits<{
 
 <template>
   <div class="mx-auto flex max-w-[1040px] flex-col gap-3">
-    <section class="xs-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[12px]">
-      <div class="flex items-center gap-2.5">
-        <ShieldCheck v-if="sensorMode === 'deep'" class="h-4 w-4 shrink-0" style="color: var(--xs-emerald)" />
-        <ShieldOff v-else class="h-4 w-4 shrink-0" style="color: var(--xs-amber)" />
-        <div>
-          <p class="font-medium" style="color: var(--xs-text)">
-            {{ sensorMode === 'deep' ? '深度传感已启用（模拟 PawnIO 签名驱动）' : '基础无驱动模式（部分温度与功耗不可读）' }}
-          </p>
-          <p class="text-[11px]" style="color: var(--xs-text-muted)">
-            {{
-              sensorMode === 'deep'
-                ? '可读取 CPU/GPU 温度、封装功耗与风扇转速；X-Spec 绝不捆绑报毒驱动 WinRing0。'
-                : '默认不安装驱动、不触发杀软拦截；点击右侧可预览深度传感界面状态。'
-            }}
-          </p>
-        </div>
+    <section class="xs-card flex items-center justify-between gap-3 px-4 py-2 text-[11.5px]">
+      <div class="flex min-w-0 items-center gap-2">
+        <ShieldCheck class="h-3.5 w-3.5 shrink-0" style="color: var(--xs-emerald)" />
+        <span class="truncate font-medium" style="color: var(--xs-text)">管理员权限已就绪</span>
+        <span class="truncate" style="color: var(--xs-text-muted)">· 实时采样 1s · 硬件不支持的传感器自动显示 --</span>
       </div>
-
-      <button
-        type="button"
-        class="cursor-pointer rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium transition-colors"
-        style="background: var(--xs-surface-muted); border-color: var(--xs-border); color: var(--xs-text)"
-        @click="emit('update:sensor', sensorMode === 'deep' ? 'basic' : 'deep')"
-      >
-        {{ sensorMode === 'deep' ? '预览基础无驱动模式' : '切换深度传感预览' }}
-      </button>
+      <span class="shrink-0 font-mono-num text-[10.5px]" style="color: var(--xs-text-muted)">Zero WinRing0</span>
     </section>
 
     <section class="grid grid-cols-3 gap-3">
@@ -64,7 +42,7 @@ const emit = defineEmits<{
         :min="30"
         :max="100"
         color-var="var(--xs-amber)"
-        :unavailable-reason="sensorMode === 'basic' ? '需深度传感' : null"
+        :unavailable-reason="latest?.cpuTempC == null ? '传感器不可用' : null"
         :meta-left="`主频 ${latest?.cpuClockGhz.toFixed(2) ?? '--'} GHz`"
         :meta-right="latest?.cpuPowerW != null ? `功耗 ${latest.cpuPowerW} W` : '功耗不可读'"
       />
@@ -91,7 +69,7 @@ const emit = defineEmits<{
         :min="25"
         :max="95"
         color-var="var(--xs-emerald)"
-        :unavailable-reason="latest?.gpuTempC == null ? '需深度传感' : null"
+        :unavailable-reason="latest?.gpuTempC == null ? '传感器不可用' : null"
         :meta-left="`负载 ${latest?.gpuUsagePct ?? 0}%`"
         :meta-right="latest?.gpuPowerW != null ? `功耗 ${latest.gpuPowerW} W` : '核显共享功耗'"
       />

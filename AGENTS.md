@@ -9,10 +9,12 @@
 - **核心目标**：构建一个开源（MIT）、面向 **Windows 台式机与笔记本双端** 的极简硬件透视与轻量快速跑分工具，像 X 光机一样冷静、客观、清晰地呈现一台陌生电脑的真实规格、扩展空间与性能水平。
 - **品牌规范**：英文名 **`X-Spec`**，中文名 **`窗明几净`**。
 - **技术栈**：Tauri v2（Rust 后端 + Vue 3 / TypeScript / Tailwind CSS v4 前端）。
-- **Phase 1 门禁（当前生效）**：
-  - 当前处于 **UI 设计稿与交互式 Mock 原型阶段**。
-  - **在用户明确确认 UI 设计稿定稿并批准进入 Phase 2 之前，严禁在 `apps/desktop/src-tauri/` 中实现真实的 Windows 硬件采集、驱动调用、跑分或监控后端代码。**
-  - `apps/desktop/` 在 Phase 1 仅保留可版本同步的工程骨架与模块占位说明。
+- **阶段状态（Phase 2 已解锁）**：
+  - Phase 1（UI 设计稿与交互式 Mock 原型）已完成 Playwright 全视图与 `960×640` / `1080×720` 零滚动验收并定稿。
+  - 当前进入 **Phase 2：Tauri v2 + Rust 真实 Windows 硬件采集后端**。
+- **强制管理员启动（`requireAdministrator`）**：
+  - 软件本体（Windows `.exe`）**必须内嵌 `requireAdministrator` UAC 清单**，启动即以管理员权限运行，以便完整读取 SMBIOS、NVMe SMART、Battery IOCTL 及支持后续系统工具能力扩展。
+  - UI 不再提供“基础无驱动 / 深度传感”手动开关；若某台设备/虚拟机缺失某项硬件传感器，仍须优雅显示 `--` / `不支持`（**仍严禁**捆绑被 Windows Defender 拦截报毒的 `WinRing0`）。
 - **明确不做的事（Non-Goals）**：
   - **不做“健康打分/告警横幅/管家式说教”**。所有硬件状态（单通道、实际/标称频率、PCIe 链路、硬盘寿命与通电小时、电池循环）只做客观、平静的事实呈现。
   - 不做游戏内 FPS 叠层、录屏、超频调参或显卡驱动安装器。
@@ -85,9 +87,9 @@ design/DESIGN_SYSTEM.md (视觉与交互规范唯一真源)
 ### 5.2 Rust / Windows 后端（Phase 2+ 预埋铁律）
 - 生产路径**禁止** `.unwrap()`、`.expect()`、`panic!()`、`todo!()`、`unimplemented!()`；统一使用 `thiserror` 定义错误并通过 `Result<T, E>` 向上返回。
 - **部分失败不得拖垮全局**：单项采集器（如 EDID、SMART、电池）失败时仅将对应字段降级为不可用/原因提示，严禁阻断整机概览展示。
-- **双层传感安全红线**：
-  - **Layer 0（默认，无驱动）**：使用 `GetSystemFirmwareTable`、DXGI、EDID/SetupAPI、`DeviceIoControl`、Power/Battery API、`sysinfo`、`wmi`。
-  - **Layer 1（可选，深度传感）**：显卡优先使用 NVML / ADL，CPU/主板温度仅在用户显式授权下使用带签名的 **PawnIO** 驱动方案。**严禁**捆绑已被 Windows Defender 拦截报毒的 `WinRing0`。
+- **双层传感与管理员安全红线**：
+  - **默认强制管理员启动（`requireAdministrator`）**：通过 UAC 清单直接获取完整读取权限，覆盖 `GetSystemFirmwareTable`（SMBIOS）、DXGI、EDID/SetupAPI、`DeviceIoControl`（NVMe SMART）、Power/Battery API、`sysinfo`、`wmi`。
+  - **显卡与可选深度传感**：显卡优先使用 NVML / ADL，CPU/主板温度仅在后续按需接入带签名的 **PawnIO** 驱动方案。**严禁**捆绑已被 Windows Defender 拦截报毒的 `WinRing0`。
 - **便携性与无残留**：临时测试文件（如硬盘测速文件）必须在退出与异常路径下强制清理；默认不写注册表、不装开机自启服务。
 
 ---
@@ -99,6 +101,7 @@ design/DESIGN_SYSTEM.md (视觉与交互规范唯一真源)
 3. **禁止捏造验证结果**：完成任何代码修改后，必须实际运行以下门禁并确认通过：
    - `pnpm typecheck`（零类型错误）
    - `pnpm build`（完整构建通过）
+   - `pnpm audit:ui`（Playwright 无头验收：零 console 报错、零溢出/滚动条、关键截图人工复核）
    - 如新增/修改 `.vue` / `.ts`，核查文件行数是否遵守第 3 节预算。
 4. **提交与发布规范**：
    - 严格遵循 Conventional Commits（`feat:`、`fix:`、`perf:`、`refactor:`、`docs:`、`chore:`、`test:`）。

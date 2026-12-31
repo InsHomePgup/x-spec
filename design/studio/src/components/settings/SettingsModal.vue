@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { SensorAccessMode } from '@x-spec/contracts'
-import { Check, Moon, ShieldCheck, ShieldOff, Sun, X } from 'lucide-vue-next'
+import { Check, Moon, ShieldCheck, Sun, X } from 'lucide-vue-next'
 import { BRAND_PRESETS, type BrandPresetId } from '../../composables/useBrandPreset'
 import type { ThemeMode } from '../../composables/useTheme'
 import BrandLogo from '../brand/BrandLogo.vue'
@@ -9,14 +8,12 @@ defineProps<{
   open: boolean
   theme: ThemeMode
   brandPreset: BrandPresetId
-  sensorMode: SensorAccessMode
 }>()
 
 const emit = defineEmits<{
   close: []
   'update:theme': [mode: ThemeMode]
   'update:brand': [id: BrandPresetId]
-  'update:sensor': [mode: SensorAccessMode]
 }>()
 </script>
 
@@ -37,7 +34,7 @@ const emit = defineEmits<{
         >
           <div>
             <h3 class="text-[14px] font-semibold" style="color: var(--xs-text)">设置</h3>
-            <p class="text-[11.5px]" style="color: var(--xs-text-muted)">自定义外观、应用图标、主色调与硬件传感模式</p>
+            <p class="text-[11.5px]" style="color: var(--xs-text-muted)">自定义外观、应用图标与主色调，查看运行权限</p>
           </div>
           <button
             type="button"
@@ -129,40 +126,21 @@ const emit = defineEmits<{
             </div>
           </section>
 
-          <!-- Sensor Access Mode -->
+          <!-- Privilege & Runtime Mode -->
           <section class="flex items-center justify-between gap-4 rounded-xl border px-4 py-3" style="background: var(--xs-surface); border-color: var(--xs-border)">
             <div class="min-w-0">
-              <p class="text-[12.5px] font-semibold" style="color: var(--xs-text)">硬件传感模式</p>
-              <p class="truncate text-[11px]" style="color: var(--xs-text-muted)">
-                {{ sensorMode === 'deep' ? '深度传感（PawnIO 签名驱动模拟）' : '默认无驱动基础模式，零拦截' }}
+              <p class="text-[12.5px] font-semibold" style="color: var(--xs-text)">权限与运行模式</p>
+              <p class="mt-0.5 text-[11px]" style="color: var(--xs-text-muted)">
+                支持完整 SMBIOS / SMART / 传感器读取，绝不捆绑 WinRing0
               </p>
             </div>
-            <div class="flex shrink-0 items-center gap-1 rounded-lg p-0.5 text-[11.5px]" style="background: var(--xs-surface-muted)">
-              <button
-                type="button"
-                class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-all"
-                :style="
-                  sensorMode === 'basic'
-                    ? { background: 'var(--xs-surface)', color: 'var(--xs-text)', boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
-                    : { color: 'var(--xs-text-muted)' }
-                "
-                @click="emit('update:sensor', 'basic')"
-              >
-                <ShieldOff class="h-3.5 w-3.5" /> 基础
-              </button>
-              <button
-                type="button"
-                class="inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-all"
-                :style="
-                  sensorMode === 'deep'
-                    ? { background: 'var(--xs-surface)', color: 'var(--xs-text)', boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
-                    : { color: 'var(--xs-text-muted)' }
-                "
-                @click="emit('update:sensor', 'deep')"
-              >
-                <ShieldCheck class="h-3.5 w-3.5" /> 深度
-              </button>
-            </div>
+            <span
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11.5px] font-medium"
+              style="background: var(--xs-emerald-soft); border-color: var(--xs-emerald-border); color: var(--xs-emerald)"
+            >
+              <ShieldCheck class="h-3.5 w-3.5" />
+              管理员权限启动
+            </span>
           </section>
         </div>
 

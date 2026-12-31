@@ -17,7 +17,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-[1040px] flex-col gap-3">
+  <div class="mx-auto flex max-w-[1040px] flex-col gap-2.5">
     <MachineHeroBanner
       :profile="profile"
       :scanning="scanning"

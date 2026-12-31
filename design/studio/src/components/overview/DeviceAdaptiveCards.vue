@@ -38,7 +38,7 @@ const memoryUpgradeLabel = computed(() => {
 
 <template>
   <!-- Laptop adaptive row: Battery & Power + Upgradeability & Connectivity -->
-  <section v-if="profile.battery?.present" class="grid grid-cols-2 gap-3">
+  <section v-if="profile.battery?.present" class="grid grid-cols-2 gap-2.5">
     <button
       type="button"
       class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
@@ -106,7 +106,7 @@ const memoryUpgradeLabel = computed(() => {
         </div>
       </div>
 
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span class="truncate pr-2">{{ profile.expansion.m2SpecNote }}</span>
         <span class="shrink-0">整机 {{ totalStorageLabel }}</span>
       </div>
@@ -114,7 +114,7 @@ const memoryUpgradeLabel = computed(() => {
   </section>
 
   <!-- Desktop adaptive row: Expansion Slots + Network & Audio -->
-  <section v-else class="grid grid-cols-2 gap-3">
+  <section v-else class="grid grid-cols-2 gap-2.5">
     <button
       type="button"
       class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
@@ -127,28 +127,28 @@ const memoryUpgradeLabel = computed(() => {
         <span class="font-mono-num text-[11px]" style="color: var(--xs-text-muted)">整机 {{ totalStorageLabel }}</span>
       </div>
 
-      <div class="mt-3 grid grid-cols-3 gap-2">
-        <div class="rounded-lg px-2.5 py-2" style="background: var(--xs-surface-muted)">
+      <div class="mt-2.5 grid grid-cols-3 gap-2">
+        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--xs-surface-muted)">
           <span class="block text-[10.5px]" style="color: var(--xs-text-muted)">空余内存槽</span>
-          <span class="font-mono-num text-[16px] font-semibold" style="color: var(--xs-text)">
+          <span class="font-mono-num text-[15.5px] font-semibold" style="color: var(--xs-text)">
             {{ profile.expansion.freeMemorySlots }}
             <span class="text-[11px] font-normal" style="color: var(--xs-text-muted)">/ {{ profile.memory.slotsTotal }}</span>
           </span>
         </div>
-        <div class="rounded-lg px-2.5 py-2" style="background: var(--xs-surface-muted)">
+        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--xs-surface-muted)">
           <span class="block text-[10.5px]" style="color: var(--xs-text-muted)">空余 M.2</span>
-          <span class="font-mono-num text-[16px] font-semibold" style="color: var(--xs-text)">
+          <span class="font-mono-num text-[15.5px] font-semibold" style="color: var(--xs-text)">
             {{ profile.expansion.freeM2Slots }}
           </span>
         </div>
-        <div class="rounded-lg px-2.5 py-2" style="background: var(--xs-surface-muted)">
+        <div class="rounded-lg px-2.5 py-1.5" style="background: var(--xs-surface-muted)">
           <span class="block text-[10.5px]" style="color: var(--xs-text-muted)">空余 PCIe</span>
-          <span class="font-mono-num text-[16px] font-semibold" style="color: var(--xs-text)">
+          <span class="font-mono-num text-[15.5px] font-semibold" style="color: var(--xs-text)">
             {{ profile.expansion.freePcieSlots }}
           </span>
         </div>
       </div>
-      <div class="mt-2.5 flex items-center justify-between text-[11px] tabular-nums" style="color: var(--xs-text-muted)">
+      <div class="mt-2 flex items-center justify-between text-[11px] tabular-nums" style="color: var(--xs-text-muted)">
         <span>内存形态：{{ profile.expansion.memoryFormFactor }}</span>
         <span class="truncate pl-2">{{ profile.expansion.m2SpecNote }}</span>
       </div>
@@ -177,7 +177,7 @@ const memoryUpgradeLabel = computed(() => {
         </div>
       </div>
 
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px]" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px]" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span>电源计划：{{ profile.os.powerPlan }}</span>
         <span>TPM {{ profile.motherboard.tpmVersion.split(' ')[0] }}</span>
       </div>

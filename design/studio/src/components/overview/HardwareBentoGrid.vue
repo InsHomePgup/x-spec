@@ -36,7 +36,7 @@ function formatCapacity(gb: number): string {
 </script>
 
 <template>
-  <section class="grid grid-cols-3 gap-3">
+  <section class="grid grid-cols-3 gap-2.5">
     <!-- CPU -->
     <button
       type="button"
@@ -57,7 +57,7 @@ function formatCapacity(gb: number): string {
           {{ profile.cpu.physicalCores }} 核 {{ profile.cpu.logicalThreads }} 线程 · {{ profile.cpu.coreLayout }}
         </p>
       </div>
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span>{{ profile.cpu.baseClockGhz.toFixed(1) }} – {{ profile.cpu.boostClockGhz.toFixed(1) }} GHz</span>
         <span>L3 {{ profile.cpu.l3CacheMb }} MB</span>
       </div>
@@ -88,7 +88,7 @@ function formatCapacity(gb: number): string {
           {{ primaryGpu.kind === 'discrete' ? `${primaryGpu.vramGb} GB ${primaryGpu.vramType}` : primaryGpu.vramType }}
         </p>
       </div>
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span>{{ primaryGpu.pcieCurrent }}</span>
         <span class="truncate pl-2">驱动 {{ primaryGpu.driverVersion.split(' ')[0] }}</span>
       </div>
@@ -122,7 +122,7 @@ function formatCapacity(gb: number): string {
           </template>
         </p>
       </div>
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px]" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px]" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <div class="flex items-center gap-1.5">
           <span
             v-for="mod in profile.memory.modules"
@@ -170,7 +170,7 @@ function formatCapacity(gb: number): string {
           </span>
         </div>
       </div>
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span>{{ formatCapacity(systemDrive.capacityGb) }} · {{ systemDrive.protocol }}</span>
         <span>通电 {{ systemDrive.powerOnHours.toLocaleString('en-US') }} h</span>
       </div>
@@ -196,7 +196,7 @@ function formatCapacity(gb: number): string {
           {{ primaryDisplay.resolution }} · {{ primaryDisplay.sizeInches }}"
         </p>
       </div>
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span>
           {{ primaryDisplay.currentRefreshHz }} Hz
           <template v-if="primaryDisplay.currentRefreshHz < primaryDisplay.maxRefreshHz">（最高 {{ primaryDisplay.maxRefreshHz }} Hz）</template>
@@ -225,7 +225,7 @@ function formatCapacity(gb: number): string {
           {{ profile.motherboard.chipset }}
         </p>
       </div>
-      <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
+      <div class="mt-2.5 flex items-center justify-between border-t pt-2 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
         <span>BIOS {{ profile.motherboard.biosVersion }}</span>
         <span>{{ profile.motherboard.biosDate }}</span>
       </div>

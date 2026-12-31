@@ -121,7 +121,7 @@ export function computeXScore(
       score: Math.round(10000 * memRatio),
       weightPercent: Math.round(XSCORE_WEIGHTS.memory * 100),
       primaryMetric: `${raw.memBandwidthGbS.toFixed(1)} GB/s`,
-      secondaryMetric: `延迟 ${raw.memLatencyNs.toFixed(1)} ns · ${raw.memNote}`,
+      secondaryMetric: `${raw.memLatencyNs.toFixed(1)} ns · ${raw.memNote}`,
       reference: {
         label: '对比 DDR5-5200 基准',
         percentOfRef: Math.round(memRatio * 100),
