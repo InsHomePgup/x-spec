@@ -1,9 +1,8 @@
 import type { BenchmarkProgress, BenchmarkResult } from './types/benchmark'
-import type { HealthSummary } from './types/diagnostics'
 import type { HardwareProfile } from './types/hardware'
 import type { SensorAccessMode, StressTestSnapshot, VitalsSample } from './types/vitals'
 
-export type MockScenarioId = 'workstation-desktop' | 'used-laptop' | 'office-laptop'
+export type MockScenarioId = 'workstation-desktop' | 'laptop-ultrabook' | 'office-laptop'
 
 export interface ScenarioMeta {
   id: MockScenarioId
@@ -14,7 +13,6 @@ export interface ScenarioMeta {
 export interface HardwareProvider {
   readonly mode: 'mock' | 'tauri'
   getProfile(scenarioId?: MockScenarioId): Promise<HardwareProfile>
-  runDiagnostics(profile: HardwareProfile): HealthSummary
   getBaselineBenchmark(profileId: string): BenchmarkResult
   runBenchmark(
     profileId: string,
@@ -34,7 +32,6 @@ export interface HardwareProvider {
   ): StressTestSnapshot
   exportMarkdown(
     profile: HardwareProfile,
-    health: HealthSummary,
     benchmark?: BenchmarkResult | null,
   ): string
 }

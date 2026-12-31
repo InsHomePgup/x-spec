@@ -4,12 +4,11 @@ import {
   type BenchmarkProgress,
   type BenchmarkResult,
   type HardwareProfile,
-  type HealthSummary,
   type MockScenarioId,
   type SensorAccessMode,
   type StressTestSnapshot,
   type VitalsSample,
-} from '@speclens/contracts'
+} from '@x-spec/contracts'
 
 const MAX_HISTORY = 36
 const STRESS_DURATION_SEC = 30
@@ -19,15 +18,14 @@ export type ViewportPreset = 'standard' | 'compact' | 'full'
 
 const provider = new MockHardwareProvider()
 
-export function useSpecLens() {
+export function useXSpec() {
   const activeTab = ref<AppTab>('overview')
-  const scenarioId = ref<MockScenarioId>('used-laptop')
+  const scenarioId = ref<MockScenarioId>('workstation-desktop')
   const viewportPreset = ref<ViewportPreset>('standard')
   const sensorMode = ref<SensorAccessMode>('deep')
 
   const scanning = ref(false)
   const profile = ref<HardwareProfile | null>(null)
-  const health = ref<HealthSummary | null>(null)
   const benchmarkResult = ref<BenchmarkResult | null>(null)
   const benchmarkProgress = ref<BenchmarkProgress>({
     running: false,
@@ -100,7 +98,6 @@ export function useSpecLens() {
     scanning.value = true
     const nextProfile = await provider.getProfile(id)
     profile.value = nextProfile
-    health.value = provider.runDiagnostics(nextProfile)
     benchmarkResult.value = provider.getBaselineBenchmark(nextProfile.id)
     seedVitals(nextProfile)
     scanning.value = false
@@ -108,7 +105,7 @@ export function useSpecLens() {
 
   async function rescan() {
     await loadScenario(scenarioId.value)
-    showToast('已完成整机规格与健康体检刷新')
+    showToast('已刷新整机硬件信息')
   }
 
   function setSensorMode(mode: SensorAccessMode) {
@@ -142,8 +139,8 @@ export function useSpecLens() {
   }
 
   function getMarkdownReport(): string {
-    if (!profile.value || !health.value) return ''
-    return provider.exportMarkdown(profile.value, health.value, benchmarkResult.value)
+    if (!profile.value) return ''
+    return provider.exportMarkdown(profile.value, benchmarkResult.value)
   }
 
   onMounted(() => {
@@ -155,7 +152,7 @@ export function useSpecLens() {
         stressElapsed.value = Math.min(STRESS_DURATION_SEC, stressElapsed.value + 1)
         if (stressElapsed.value >= STRESS_DURATION_SEC) {
           stressRunning.value = false
-          showToast('30 秒散热压测已完成，请查看结论')
+          showToast('30 秒散热压测已完成')
         }
       }
       const next = provider.sampleVitals(
@@ -180,7 +177,6 @@ export function useSpecLens() {
     sensorMode,
     scanning,
     profile,
-    health,
     benchmarkResult,
     benchmarkProgress,
     vitalsHistory,

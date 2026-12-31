@@ -1,7 +1,5 @@
-import { evaluateHardwareHealth } from '../diagnostics/rules'
 import type { HardwareProvider, MockScenarioId } from '../provider'
 import type { BenchmarkProgress, BenchmarkResult } from '../types/benchmark'
-import type { HealthSummary } from '../types/diagnostics'
 import type { HardwareProfile } from '../types/hardware'
 import type { SensorAccessMode, StressTestSnapshot, VitalsSample } from '../types/vitals'
 import { BASELINE_BENCHMARKS, BENCHMARK_STAGES } from './benchmarks'
@@ -23,12 +21,8 @@ export class MockHardwareProvider implements HardwareProvider {
   readonly mode = 'mock' as const
 
   async getProfile(scenarioId: MockScenarioId = 'workstation-desktop'): Promise<HardwareProfile> {
-    await new Promise((resolve) => setTimeout(resolve, 180))
+    await new Promise((resolve) => setTimeout(resolve, 160))
     return structuredClone(MOCK_PROFILES[scenarioId])
-  }
-
-  runDiagnostics(profile: HardwareProfile): HealthSummary {
-    return evaluateHardwareHealth(profile)
   }
 
   getBaselineBenchmark(profileId: string): BenchmarkResult {
@@ -78,14 +72,14 @@ export class MockHardwareProvider implements HardwareProvider {
     isStressing: boolean,
   ): VitalsSample {
     const isDesktop = profile.category === 'desktop'
-    const isUsedLaptop = profile.id === 'used-laptop'
+    const isUltrabook = profile.id === 'laptop-ultrabook'
     const hasDiscrete = profile.gpus.some((g) => g.kind === 'discrete')
 
-    const baseCpuUsage = isStressing ? 96 : isDesktop ? 14 : isUsedLaptop ? 22 : 17
+    const baseCpuUsage = isStressing ? 96 : isDesktop ? 14 : isUltrabook ? 22 : 17
     const cpuUsagePct = Math.round(clamp(baseCpuUsage + wave(tick, isStressing ? 3 : 7), 4, 100))
 
     const baseClock = isStressing
-      ? isUsedLaptop
+      ? isUltrabook
         ? 2.35
         : isDesktop
           ? 4.95
@@ -96,14 +90,14 @@ export class MockHardwareProvider implements HardwareProvider {
     const cpuClockGhz = round1(clamp(baseClock + wave(tick + 2, isStressing ? 0.2 : 0.45), 1.1, profile.cpu.boostClockGhz))
 
     const baseCpuTemp = isStressing
-      ? isUsedLaptop
+      ? isUltrabook
         ? 95
         : isDesktop
           ? 74
           : 82
       : isDesktop
         ? 44
-        : isUsedLaptop
+        : isUltrabook
           ? 56
           : 46
     const cpuTemp = Math.round(clamp(baseCpuTemp + wave(tick + 1, isStressing ? 2.5 : 3.5), 32, 99))
@@ -111,7 +105,7 @@ export class MockHardwareProvider implements HardwareProvider {
     const baseCpuPower = isStressing
       ? isDesktop
         ? 108
-        : isUsedLaptop
+        : isUltrabook
           ? 27
           : 34
       : isDesktop
@@ -132,13 +126,13 @@ export class MockHardwareProvider implements HardwareProvider {
       ? round1(clamp((isStressing ? 265 : 28) + wave(tick + 6, 9), 15, 340))
       : null
 
-    const memBaseRatio = isDesktop ? 0.31 : isUsedLaptop ? 0.64 : 0.42
+    const memBaseRatio = isDesktop ? 0.31 : isUltrabook ? 0.64 : 0.42
     const memoryUsagePct = Math.round(clamp(memBaseRatio * 100 + wave(tick + 7, 2.5), 18, 95))
     const memoryUsedGb = round1((profile.memory.totalGb * memoryUsagePct) / 100)
 
     const fanRpm =
       sensorMode === 'deep'
-        ? Math.round(clamp((isStressing ? (isUsedLaptop ? 4650 : 1850) : isDesktop ? 820 : 1950) + wave(tick, 140), 0, 5200))
+        ? Math.round(clamp((isStressing ? (isUltrabook ? 4650 : 1850) : isDesktop ? 820 : 1950) + wave(tick, 140), 0, 5200))
         : null
 
     return {
@@ -162,7 +156,7 @@ export class MockHardwareProvider implements HardwareProvider {
     elapsedSec: number,
     durationSec: number,
   ): StressTestSnapshot {
-    const isUsedLaptop = profile.id === 'used-laptop'
+    const isUltrabook = profile.id === 'laptop-ultrabook'
     const isDesktop = profile.category === 'desktop'
     const done = elapsedSec >= durationSec
 
@@ -177,20 +171,20 @@ export class MockHardwareProvider implements HardwareProvider {
         minSustainedClockGhz: null,
         verdict: 'idle',
         verdictTitle: '尚未执行散热压测',
-        verdictDetail: '通过 30 秒高负载采样，快速判断陌生电脑是否存在积灰过热或严重降频。',
+        verdictDetail: '通过 30 秒高负载采样，观察台式机或笔记本的峰值温度与持续频率表现。',
       }
     }
 
-    const peakCpuTempC = sensorMode === 'deep' ? (isUsedLaptop ? 96 : isDesktop ? 75 : 83) : null
+    const peakCpuTempC = sensorMode === 'deep' ? (isUltrabook ? 96 : isDesktop ? 75 : 83) : null
     const peakGpuTempC =
       profile.gpus.some((g) => g.kind === 'discrete')
         ? 69
         : sensorMode === 'deep'
-          ? isUsedLaptop
+          ? isUltrabook
             ? 88
             : 76
           : null
-    const minSustainedClockGhz = isUsedLaptop ? 2.1 : isDesktop ? 4.85 : 3.45
+    const minSustainedClockGhz = isUltrabook ? 2.1 : isDesktop ? 4.85 : 3.45
 
     if (!done) {
       return {
@@ -203,11 +197,11 @@ export class MockHardwareProvider implements HardwareProvider {
         minSustainedClockGhz,
         verdict: 'running',
         verdictTitle: '正在持续施压并观察频率稳定性…',
-        verdictDetail: `已完成 ${elapsedSec} / ${durationSec} 秒，结束后自动生成散热结论。`,
+        verdictDetail: `已完成 ${elapsedSec} / ${durationSec} 秒，结束后自动汇总峰值数据。`,
       }
     }
 
-    if (isUsedLaptop) {
+    if (isUltrabook) {
       return {
         running: false,
         elapsedSec: durationSec,
@@ -217,11 +211,11 @@ export class MockHardwareProvider implements HardwareProvider {
         throttledDetected: true,
         minSustainedClockGhz,
         verdict: 'throttled',
-        verdictTitle: '检测到明显过热降频',
+        verdictTitle: '观测到持续降频现象',
         verdictDetail:
           sensorMode === 'deep'
-            ? '峰值温度触及 96°C，持续主频回落至 2.10 GHz。建议清理散热鳍片并评估更换硅脂。'
-            : '基础模式下无法读取 CPU 温度，但持续负载频率明显回落至 2.10 GHz，疑似散热受限。',
+            ? '峰值温度达到 96°C，持续主频回落至 2.10 GHz。'
+            : '基础模式下未读取温度，持续负载主频回落至 2.10 GHz。',
       }
     }
 
@@ -234,52 +228,53 @@ export class MockHardwareProvider implements HardwareProvider {
       throttledDetected: false,
       minSustainedClockGhz,
       verdict: 'healthy',
-      verdictTitle: '散热表现稳定，未见异常降频',
+      verdictTitle: '持续频率稳定，未见明显降频',
       verdictDetail:
         sensorMode === 'deep'
-          ? `峰值温度控制在 ${peakCpuTempC}°C，持续频率稳定在 ${minSustainedClockGhz.toFixed(2)} GHz 以上。`
-          : `持续高负载下频率稳定在 ${minSustainedClockGhz.toFixed(2)} GHz 以上（开启深度传感可记录温度）。`,
+          ? `峰值温度为 ${peakCpuTempC}°C，持续主频保持在 ${minSustainedClockGhz.toFixed(2)} GHz 以上。`
+          : `持续主频保持在 ${minSustainedClockGhz.toFixed(2)} GHz 以上（开启深度传感可记录温度）。`,
     }
   }
 
   exportMarkdown(
     profile: HardwareProfile,
-    health: HealthSummary,
     benchmark?: BenchmarkResult | null,
   ): string {
     const primaryGpu = profile.gpus.find((g) => g.isPrimaryDisplay) ?? profile.gpus[0]
     const primaryDisp = profile.displays.find((d) => d.isPrimary) ?? profile.displays[0]
     const lines = [
-      `# ${profile.displayName} — SpecLens 硬件报告`,
+      `# ${profile.displayName} — X-Spec（窗明几净）硬件报告`,
       '',
+      `- 设备形态：${profile.category === 'laptop' ? '笔记本' : '台式机'}`,
       `- 采集时间：${profile.collectedAt}`,
       `- 系统：${profile.os.name} ${profile.os.edition} (Build ${profile.os.build})`,
-      `- 体检得分：**${health.score} / 100**（${health.headline}）`,
       '',
       '## 核心配置',
       '',
       `| 组件 | 规格 |`,
       `| :--- | :--- |`,
       `| CPU | ${profile.cpu.model} (${profile.cpu.physicalCores}C/${profile.cpu.logicalThreads}T) |`,
-      `| GPU | ${primaryGpu.model} (${primaryGpu.vramGb} GB ${primaryGpu.vramType}) |`,
+      `| GPU | ${primaryGpu.model} (${primaryGpu.kind === 'discrete' ? `${primaryGpu.vramGb} GB ${primaryGpu.vramType}` : primaryGpu.vramType}) |`,
       `| 内存 | ${profile.memory.totalGb} GB ${profile.memory.type}-${profile.memory.currentSpeedMt} (${profile.memory.channelMode === 'dual' ? '双通道' : '单通道'}) |`,
-      `| 硬盘 | ${profile.storage.map((s) => `${s.model} (${s.capacityGb}GB, 健康 ${s.healthPercent}%, ${s.powerOnHours}h)`).join('；')} |`,
+      `| 存储 | ${profile.storage.map((s) => `${s.model} (${s.capacityGb}GB, ${s.pcieCurrent}, 寿命 ${s.healthPercent}%, ${s.powerOnHours}h)`).join('；')} |`,
       `| 显示器 | ${primaryDisp.resolution} @ ${primaryDisp.currentRefreshHz}Hz (${primaryDisp.panelType}) |`,
       `| 主板 | ${profile.motherboard.manufacturer} ${profile.motherboard.model} (BIOS ${profile.motherboard.biosVersion}) |`,
     ]
 
     if (profile.battery?.present) {
       lines.push(
-        `| 电池 | 健康度 ${profile.battery.healthPercent}% (${profile.battery.fullChargeCapacityWh}/${profile.battery.designCapacityWh} Wh, ${profile.battery.cycleCount} 循环) |`,
+        `| 电池 | ${profile.battery.healthPercent}% (${profile.battery.fullChargeCapacityWh}/${profile.battery.designCapacityWh} Wh, ${profile.battery.cycleCount} 循环) |`,
       )
     }
 
-    if (health.issues.length > 0) {
-      lines.push('', '## 异常与验机提示', '')
-      for (const issue of health.issues) {
-        lines.push(`- **[${issue.metricBadge}] ${issue.title}**：${issue.detail} 建议：${issue.recommendation}`)
-      }
-    }
+    lines.push(
+      '',
+      '## 扩展与连接',
+      '',
+      `- 内存空槽：${profile.expansion.freeMemorySlots} · 空余 M.2：${profile.expansion.freeM2Slots}${profile.category === 'desktop' ? ` · 空余 PCIe：${profile.expansion.freePcieSlots}` : ''}`,
+      `- 网卡：${profile.expansion.networkAdapter}`,
+      `- 音频：${profile.expansion.audioCodec}`,
+    )
 
     if (benchmark) {
       lines.push(

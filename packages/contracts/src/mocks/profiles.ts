@@ -4,28 +4,28 @@ import type { HardwareProfile } from '../types/hardware'
 export const MOCK_SCENARIOS: ScenarioMeta[] = [
   {
     id: 'workstation-desktop',
-    shortLabel: '高性能台式机',
-    description: '9800X3D + RTX 4080S，各项健康且满血运行',
+    shortLabel: '台式机样本',
+    description: '9800X3D + RTX 4080S，双盘双通道，含扩展槽位与有线/无线网卡',
   },
   {
-    id: 'used-laptop',
-    shortLabel: '二手告警本',
-    description: '模拟单通道内存、降速/低健康 SSD 与电池损耗',
+    id: 'laptop-ultrabook',
+    shortLabel: '14" 轻薄本',
+    description: 'i7-1260P 单通道 DDR4，含电池循环与 PCIe 3.0 x2 盘位信息',
   },
   {
     id: 'office-laptop',
-    shortLabel: '办公轻薄本',
-    description: 'Ultra 7 155H + 32GB LPDDR5X，均衡办公本',
+    shortLabel: '商务办公本',
+    description: 'Ultra 7 155H + 32GB 板载 LPDDR5X，均衡续航办公本',
   },
 ]
 
 export const MOCK_PROFILES: Record<MockScenarioId, HardwareProfile> = {
   'workstation-desktop': {
     id: 'workstation-desktop',
-    displayName: '自定义高性能主机',
-    subtitle: 'ROG STRIX X870-F GAMING WIFI · 台式机',
+    displayName: '高性能桌面主机',
+    subtitle: 'ROG STRIX X870-F GAMING WIFI',
     category: 'desktop',
-    collectedAt: '2026-12-31 13:20:14',
+    collectedAt: '2026-12-31 13:40:12',
     cpu: {
       model: 'AMD Ryzen 7 9800X3D',
       vendor: 'AMD',
@@ -164,6 +164,13 @@ export const MOCK_PROFILES: Record<MockScenarioId, HardwareProfile> = {
       tpmVersion: '2.0 (AMD fTPM)',
     },
     battery: null,
+    expansion: {
+      freeMemorySlots: 2,
+      freeM2Slots: 2,
+      freePcieSlots: 2,
+      networkAdapter: 'Intel 2.5GbE + Wi-Fi 7 / BT 5.4',
+      audioCodec: 'Realtek ALC4080',
+    },
     os: {
       name: 'Windows 11 Pro',
       edition: '24H2',
@@ -176,12 +183,12 @@ export const MOCK_PROFILES: Record<MockScenarioId, HardwareProfile> = {
     },
   },
 
-  'used-laptop': {
-    id: 'used-laptop',
-    displayName: '轻薄本（二手验机样本）',
-    subtitle: 'Lenovo XiaoXin Pro 14 (2022) · 笔记本',
+  'laptop-ultrabook': {
+    id: 'laptop-ultrabook',
+    displayName: '14" 轻薄本（单通道样本）',
+    subtitle: 'Lenovo XiaoXin Pro 14 (2022)',
     category: 'laptop',
-    collectedAt: '2026-12-31 13:20:14',
+    collectedAt: '2026-12-31 13:40:12',
     cpu: {
       model: 'Intel Core i7-1260P',
       vendor: 'Intel',
@@ -287,6 +294,13 @@ export const MOCK_PROFILES: Record<MockScenarioId, HardwareProfile> = {
       cycleCount: 468,
       status: 'discharging',
     },
+    expansion: {
+      freeMemorySlots: 1,
+      freeM2Slots: 0,
+      freePcieSlots: 0,
+      networkAdapter: 'Intel AX211 Wi-Fi 6E / BT 5.3',
+      audioCodec: 'Realtek ALC257',
+    },
     os: {
       name: 'Windows 11 Home',
       edition: '23H2',
@@ -301,10 +315,10 @@ export const MOCK_PROFILES: Record<MockScenarioId, HardwareProfile> = {
 
   'office-laptop': {
     id: 'office-laptop',
-    displayName: '公司配发办公本',
-    subtitle: 'ThinkPad X1 Carbon Gen 12 · 笔记本',
+    displayName: '商务办公本',
+    subtitle: 'ThinkPad X1 Carbon Gen 12',
     category: 'laptop',
-    collectedAt: '2026-12-31 13:20:14',
+    collectedAt: '2026-12-31 13:40:12',
     cpu: {
       model: 'Intel Core Ultra 7 155H',
       vendor: 'Intel',
@@ -415,6 +429,13 @@ export const MOCK_PROFILES: Record<MockScenarioId, HardwareProfile> = {
       healthPercent: 94,
       cycleCount: 42,
       status: 'ac',
+    },
+    expansion: {
+      freeMemorySlots: 0,
+      freeM2Slots: 0,
+      freePcieSlots: 0,
+      networkAdapter: 'Intel BE200 Wi-Fi 7 / BT 5.4',
+      audioCodec: 'Realtek ALC3306',
     },
     os: {
       name: 'Windows 11 Enterprise',

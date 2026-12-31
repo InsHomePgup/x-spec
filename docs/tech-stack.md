@@ -1,6 +1,6 @@
 # 技术选型决策（Tech Stack & ADR）
 
-本文记录 SpecLens 在客户端框架、前端工程、Rust 后端生态与发布工具上的选型依据与权衡结论。
+本文记录 **X-Spec（窗明几净）** 在客户端框架、前端工程、Rust 后端生态与发布工具上的选型依据与权衡结论。
 
 ## 1. 客户端框架对比
 
@@ -11,7 +11,7 @@
 | Slint（纯 Rust） | 中高，轻量原生渲染 | 强 | 极优 | 不采用（复杂配置图导出与现代卡片排版迭代成本较高） |
 | Electron | 极高 | 需 Node 原生插件或子进程 | 差（100 MB+，违背轻量便携目标） | 拒绝 |
 
-**决策要点**：SpecLens 的核心差异化在于「**极简美观的一屏总览 + 快速摸清陌生电脑 + 便携无残留**」。Tauri v2 在颜值上限、单文件体积、原生跑分算力以及「UI 设计稿先于后端开发」的迭代效率上达到最优平衡。
+**决策要点**：X-Spec 的核心差异化在于「**客观透明的一屏硬件概览 + 台式机/笔记本双端友好 + 便携无残留**」。Tauri v2 在颜值上限、单文件体积、原生跑分算力以及「UI 设计稿先于后端开发」的迭代效率上达到最优平衡。
 
 ## 2. 前端技术栈（`design/studio` & 未来 `apps/desktop`）
 
@@ -32,7 +32,7 @@
 | 桌面运行时 | `tauri` v2 | IPC 命令、窗口管理、资源打包 |
 | Windows 系统 API | `windows`（官方 crate） | `GetSystemFirmwareTable`（SMBIOS）、DXGI、SetupAPI/EDID、`DeviceIoControl`、Power/Battery API |
 | 基础系统信息 | `sysinfo` | 跨字段兜底：OS、内存占用、CPU 型号与负载 |
-| WMI 补充查询 | `wmi` | 仅作特定字段（如 BIOS / 主板补充项）回退 |
+| WMI 补充查询 | `wmi` | 仅作特定字段（如 BIOS / 主板 / 网卡补充项）回退 |
 | NVIDIA 显卡传感 | `nvml-wrapper` | 无需 Ring-0 驱动即可读取 NVIDIA 温度、功耗、显存与风扇转速 |
 | 并发跑分 | `rayon` | 原生多线程 CPU 算力基准测试 |
 | 错误与序列化 | `thiserror`、`serde`、`serde_json` | 强类型 IPC 与可定位错误传递 |

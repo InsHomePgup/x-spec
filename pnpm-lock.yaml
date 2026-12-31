@@ -178,13 +178,13 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@speclens/contracts':
+      '@x-spec/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
 
   design/studio:
     dependencies:
-      '@speclens/contracts':
+      '@x-spec/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       html-to-image:

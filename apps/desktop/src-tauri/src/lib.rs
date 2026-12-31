@@ -1,8 +1,7 @@
-//! SpecLens Tauri v2 backend entry (Phase 1 skeleton).
+//! X-Spec (窗明几净) Tauri v2 backend entry (Phase 1 skeleton).
 //!
 //! Planned Phase 2 modules (do not implement before UI sign-off per AGENTS.md):
-//! - `collectors`: Layer 0 no-driver Windows hardware collectors
-//! - `diagnostics`: Health checks and anomaly detection rules
+//! - `collectors`: Layer 0 no-driver Windows hardware collectors (laptop & desktop)
 //! - `benchmark`: 30-second lightweight CPU / memory / disk / GPU benchmarks
 //! - `sensors`: Optional NVML / signed PawnIO sensor backend (never WinRing0)
 //! - `commands`: Tauri IPC handlers backing `TauriHardwareProvider`

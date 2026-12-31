@@ -42,29 +42,29 @@ const areaPath = computed(() => {
   return `${linePath.value} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`
 })
 
-const gradientId = computed(() => `sl-grad-${props.title.replace(/\s+/g, '-')}`)
+const gradientId = computed(() => `xs-grad-${props.title.replace(/\s+/g, '-')}`)
 </script>
 
 <template>
-  <div class="sl-card flex min-w-0 flex-col justify-between p-4">
+  <div class="xs-card flex min-w-0 flex-col justify-between p-4">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <p class="truncate text-[12px] font-medium" style="color: var(--sl-text-muted)">{{ title }}</p>
-        <p v-if="subtitle" class="mt-0.5 truncate text-[11px]" style="color: var(--sl-text-muted)">{{ subtitle }}</p>
+        <p class="truncate text-[12px] font-medium" style="color: var(--xs-text-muted)">{{ title }}</p>
+        <p v-if="subtitle" class="mt-0.5 truncate text-[11px]" style="color: var(--xs-text-muted)">{{ subtitle }}</p>
       </div>
       <div class="shrink-0 text-right">
         <span
           v-if="!unavailableReason"
           class="font-mono-num text-[22px] font-semibold leading-none tracking-tight"
-          style="color: var(--sl-text)"
+          style="color: var(--xs-text)"
         >
           {{ valueLabel }}
-          <span v-if="unit" class="ml-0.5 text-[12px] font-medium" style="color: var(--sl-text-muted)">{{ unit }}</span>
+          <span v-if="unit" class="ml-0.5 text-[12px] font-medium" style="color: var(--xs-text-muted)">{{ unit }}</span>
         </span>
         <span
           v-else
           class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px]"
-          style="background: var(--sl-surface-muted); border-color: var(--sl-border); color: var(--sl-text-muted)"
+          style="background: var(--xs-surface-muted); border-color: var(--xs-border); color: var(--xs-text-muted)"
         >
           <Lock class="h-3 w-3" />
           {{ unavailableReason }}
@@ -72,11 +72,11 @@ const gradientId = computed(() => `sl-grad-${props.title.replace(/\s+/g, '-')}`)
       </div>
     </div>
 
-    <div class="mt-3 h-[68px] w-full overflow-hidden rounded-lg" style="background: var(--sl-surface-muted)">
+    <div class="mt-3 h-[68px] w-full overflow-hidden rounded-lg" style="background: var(--xs-surface-muted)">
       <div
         v-if="unavailableReason"
         class="flex h-full items-center justify-center px-3 text-center text-[11px]"
-        style="color: var(--sl-text-muted)"
+        style="color: var(--xs-text-muted)"
       >
         当前为无驱动基础模式，授权深度传感后显示曲线
       </div>
@@ -95,7 +95,7 @@ const gradientId = computed(() => `sl-grad-${props.title.replace(/\s+/g, '-')}`)
     <div
       v-if="metaLeft || metaRight"
       class="mt-2.5 flex items-center justify-between text-[11.5px] tabular-nums"
-      style="color: var(--sl-text-muted)"
+      style="color: var(--xs-text-muted)"
     >
       <span>{{ metaLeft }}</span>
       <span>{{ metaRight }}</span>

@@ -1,12 +1,12 @@
 [package]
-name = "speclens"
+name = "x-spec"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Minimalist Windows hardware inspection, health diagnostics, and quick-benchmark tool."
+description = "X-Spec (窗明几净) — Minimalist Windows hardware inspection & quick-benchmark tool for laptops and desktops."
 
 [lib]
-name = "speclens_lib"
+name = "x_spec_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 # Phase 1 skeleton only — Tauri and Windows API crates will be enabled in Phase 2

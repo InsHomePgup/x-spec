@@ -1,10 +1,10 @@
 {
-  "name": "@speclens/desktop",
+  "name": "@x-spec/desktop",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SpecLens desktop application skeleton (Tauri v2 + Rust). Phase 2 implementation pending UI sign-off.",
+  "description": "X-Spec (窗明几净) desktop application skeleton (Tauri v2 + Rust). Phase 2 implementation pending UI sign-off.",
   "dependencies": {
-    "@speclens/contracts": "workspace:*"
+    "@x-spec/contracts": "workspace:*"
   }
 }

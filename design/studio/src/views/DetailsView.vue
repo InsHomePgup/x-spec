@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HardwareProfile } from '@speclens/contracts'
+import type { HardwareProfile } from '@x-spec/contracts'
 import { computed, ref, watch } from 'vue'
 import SpecTableCard, { type SpecRow } from '../components/details/SpecTableCard.vue'
 
@@ -10,6 +10,7 @@ type DetailCategory =
   | 'storage'
   | 'display'
   | 'motherboard'
+  | 'expansion'
   | 'battery'
   | 'os'
 
@@ -23,7 +24,9 @@ const active = ref<DetailCategory>('cpu')
 watch(
   () => props.initialCategory,
   (val) => {
-    const valid: DetailCategory[] = ['cpu', 'gpu', 'memory', 'storage', 'display', 'motherboard', 'battery', 'os']
+    const valid: DetailCategory[] = [
+      'cpu', 'gpu', 'memory', 'storage', 'display', 'motherboard', 'expansion', 'battery', 'os',
+    ]
     if (val && valid.includes(val as DetailCategory)) {
       active.value = val as DetailCategory
     }
@@ -39,6 +42,7 @@ const categories = computed(() => {
     { id: 'storage', label: '存储' },
     { id: 'display', label: '显示器' },
     { id: 'motherboard', label: '主板与 BIOS' },
+    { id: 'expansion', label: '网络与扩展' },
   ]
   if (props.profile.battery?.present) {
     list.push({ id: 'battery', label: '电池' })
@@ -61,17 +65,8 @@ const cpuRows = computed<SpecRow[]>(() => [
 
 const memorySummaryRows = computed<SpecRow[]>(() => [
   { label: '总容量 / 类型', value: `${props.profile.memory.totalGb} GB ${props.profile.memory.type}` },
-  {
-    label: '通道模式',
-    value: props.profile.memory.channelMode === 'dual' ? '双通道' : '单通道（建议扩容）',
-    tone: props.profile.memory.channelMode === 'single' ? 'warning' : 'healthy',
-  },
-  {
-    label: '运行 / 标称频率',
-    value: `${props.profile.memory.currentSpeedMt} MT/s（标称 ${props.profile.memory.ratedSpeedMt} MT/s）`,
-    mono: true,
-    tone: props.profile.memory.currentSpeedMt < props.profile.memory.ratedSpeedMt ? 'warning' : 'default',
-  },
+  { label: '通道模式', value: props.profile.memory.channelMode === 'dual' ? '双通道' : '单通道' },
+  { label: '运行 / 标称频率', value: `${props.profile.memory.currentSpeedMt} MT/s（标称 ${props.profile.memory.ratedSpeedMt} MT/s）`, mono: true },
   {
     label: 'XMP / EXPO 状态',
     value:
@@ -79,8 +74,7 @@ const memorySummaryRows = computed<SpecRow[]>(() => [
         ? '板载内存（出厂固定）'
         : props.profile.memory.xmpOrExpoEnabled
           ? '已开启'
-          : '未开启（建议在 BIOS 中启用）',
-    tone: props.profile.memory.xmpOrExpoEnabled === false ? 'warning' : 'default',
+          : '未开启',
   },
   { label: '插槽占用', value: `${props.profile.memory.slotsUsed} / ${props.profile.memory.slotsTotal}`, mono: true },
 ])
@@ -96,22 +90,37 @@ const motherboardRows = computed<SpecRow[]>(() => [
   { label: 'TPM 安全芯片', value: props.profile.motherboard.tpmVersion, mono: true },
 ])
 
+const expansionRows = computed<SpecRow[]>(() => {
+  const rows: SpecRow[] = [
+    {
+      label: '内存可扩展性',
+      value: props.profile.memory.soldered
+        ? '板载内存，不可扩展'
+        : `空余 ${props.profile.expansion.freeMemorySlots} 个插槽（共 ${props.profile.memory.slotsTotal} 个）`,
+    },
+    { label: '空余 M.2 盘位', value: `${props.profile.expansion.freeM2Slots} 个`, mono: true },
+  ]
+  if (props.profile.category === 'desktop') {
+    rows.push({ label: '空余 PCIe 槽位', value: `${props.profile.expansion.freePcieSlots} 个`, mono: true })
+  }
+  rows.push(
+    { label: '网络适配器', value: props.profile.expansion.networkAdapter },
+    { label: '音频编解码器', value: props.profile.expansion.audioCodec },
+  )
+  return rows
+})
+
 const batteryRows = computed<SpecRow[]>(() => {
   const b = props.profile.battery
   if (!b) return []
   return [
     { label: '设计容量', value: `${b.designCapacityWh.toFixed(1)} Wh`, mono: true },
     { label: '当前满充容量', value: `${b.fullChargeCapacityWh.toFixed(1)} Wh`, mono: true },
-    {
-      label: '健康度',
-      value: `${b.healthPercent}%`,
-      mono: true,
-      tone: b.healthPercent < 70 ? 'critical' : b.healthPercent < 80 ? 'warning' : 'healthy',
-    },
-    { label: '循环次数', value: `${b.cycleCount} 次`, mono: true, tone: b.cycleCount >= 400 ? 'warning' : 'default' },
+    { label: '容量保持率', value: `${b.healthPercent}%`, mono: true },
+    { label: '循环次数', value: `${b.cycleCount} 次`, mono: true },
     {
       label: '当前供电状态',
-      value: b.status === 'ac' ? '接通电源（已保护）' : b.status === 'charging' ? '充电中' : '电池供电中',
+      value: b.status === 'ac' ? '接通电源' : b.status === 'charging' ? '充电中' : '电池供电中',
     },
   ]
 })
@@ -137,8 +146,8 @@ const osRows = computed<SpecRow[]>(() => [
         class="cursor-pointer rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors"
         :style="
           active === cat.id
-            ? { background: 'var(--sl-accent-soft)', borderColor: 'var(--sl-accent-border)', color: 'var(--sl-accent)' }
-            : { background: 'var(--sl-surface)', borderColor: 'var(--sl-border)', color: 'var(--sl-text-secondary)' }
+            ? { background: 'var(--xs-accent-soft)', borderColor: 'var(--xs-accent-border)', color: 'var(--xs-accent)' }
+            : { background: 'var(--xs-surface)', borderColor: 'var(--xs-border)', color: 'var(--xs-text-secondary)' }
         "
         @click="active = cat.id"
       >
@@ -171,33 +180,33 @@ const osRows = computed<SpecRow[]>(() => [
         <div
           v-for="mod in profile.memory.modules"
           :key="mod.slotLabel"
-          class="sl-card p-4"
+          class="xs-card p-4"
         >
           <div class="flex items-center justify-between">
-            <span class="font-mono-num text-[12px] font-semibold" style="color: var(--sl-text)">{{ mod.slotLabel }}</span>
+            <span class="font-mono-num text-[12px] font-semibold" style="color: var(--xs-text)">{{ mod.slotLabel }}</span>
             <span
               class="rounded px-1.5 py-0.5 text-[10.5px] font-medium"
               :style="
                 mod.occupied
-                  ? { background: 'var(--sl-accent-soft)', color: 'var(--sl-accent)' }
-                  : { background: 'var(--sl-surface-muted)', color: 'var(--sl-text-muted)' }
+                  ? { background: 'var(--xs-accent-soft)', color: 'var(--xs-accent)' }
+                  : { background: 'var(--xs-surface-muted)', color: 'var(--xs-text-muted)' }
               "
             >
               {{ mod.occupied ? `${mod.capacityGb} GB` : '空插槽' }}
             </span>
           </div>
           <template v-if="mod.occupied">
-            <p class="mt-2 text-[12.5px] font-medium" style="color: var(--sl-text)">{{ mod.manufacturer ?? '未知厂商' }}</p>
-            <p class="mt-0.5 font-mono-num text-[11.5px]" style="color: var(--sl-text-muted)">
+            <p class="mt-2 text-[12.5px] font-medium" style="color: var(--xs-text)">{{ mod.manufacturer ?? '未知厂商' }}</p>
+            <p class="mt-0.5 font-mono-num text-[11.5px]" style="color: var(--xs-text-muted)">
               {{ mod.partNumber ?? mod.formFactor ?? '内存模块' }}
             </p>
-            <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] tabular-nums" style="color: var(--sl-text-secondary)">
+            <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] tabular-nums" style="color: var(--xs-text-secondary)">
               <span>当前 {{ mod.currentSpeedMt }} MT/s</span>
               <span>标称 {{ mod.ratedSpeedMt }} MT/s</span>
               <span v-if="mod.timings">{{ mod.timings }}</span>
             </div>
           </template>
-          <p v-else class="mt-2 text-[12px]" style="color: var(--sl-text-muted)">可用于加装同规格内存升级双通道。</p>
+          <p v-else class="mt-2 text-[12px]" style="color: var(--xs-text-muted)">空余插槽，可用于容量或通道扩展。</p>
         </div>
       </div>
     </template>
@@ -210,19 +219,9 @@ const osRows = computed<SpecRow[]>(() => [
         :subtitle="`${drive.isSystemDrive ? '系统盘 · ' : ''}${drive.interfaceType} · ${drive.protocol}`"
         :rows="[
           { label: '容量 / 已用', value: `${drive.usedGb} GB / ${drive.capacityGb} GB`, mono: true },
-          {
-            label: 'PCIe 链路',
-            value: `${drive.pcieCurrent}（硬件支持 ${drive.pcieMax}）`,
-            mono: true,
-            tone: drive.pcieCurrent !== drive.pcieMax ? 'warning' : 'default',
-          },
-          {
-            label: 'SMART 健康度',
-            value: `${drive.healthPercent}%`,
-            mono: true,
-            tone: drive.healthPercent < 70 ? 'critical' : drive.healthPercent < 85 ? 'warning' : 'healthy',
-          },
-          { label: '通电时间', value: `${drive.powerOnHours.toLocaleString('en-US')} 小时`, mono: true, tone: drive.powerOnHours >= 3500 ? 'warning' : 'default' },
+          { label: 'PCIe 链路', value: `${drive.pcieCurrent}（硬件支持 ${drive.pcieMax}）`, mono: true },
+          { label: 'SMART 剩余寿命', value: `${drive.healthPercent}%`, mono: true },
+          { label: '通电时间', value: `${drive.powerOnHours.toLocaleString('en-US')} 小时`, mono: true },
           { label: '累计写入量 (TBW)', value: `${drive.totalBytesWrittenTb} TB`, mono: true },
           { label: '当前温度', value: drive.temperatureC !== null ? `${drive.temperatureC} °C` : '不可用', mono: true },
           { label: '固件版本', value: drive.firmware, mono: true },
@@ -239,12 +238,7 @@ const osRows = computed<SpecRow[]>(() => [
         :rows="[
           { label: '面板类型 / 尺寸', value: `${disp.panelType} · ${disp.sizeInches} 英寸` },
           { label: '分辨率', value: disp.resolution, mono: true },
-          {
-            label: '刷新率',
-            value: `${disp.currentRefreshHz} Hz（最高支持 ${disp.maxRefreshHz} Hz）`,
-            mono: true,
-            tone: disp.currentRefreshHz < disp.maxRefreshHz ? 'warning' : 'default',
-          },
+          { label: '刷新率', value: `${disp.currentRefreshHz} Hz（最高支持 ${disp.maxRefreshHz} Hz）`, mono: true },
           { label: '色深', value: `${disp.colorDepthBits}-bit`, mono: true },
           { label: 'HDR 支持', value: disp.hdrSupported ? '支持' : '不支持' },
         ]"
@@ -252,7 +246,8 @@ const osRows = computed<SpecRow[]>(() => [
     </template>
 
     <SpecTableCard v-else-if="active === 'motherboard'" title="主板与固件" subtitle="SMBIOS Type 0 / 2" :rows="motherboardRows" />
-    <SpecTableCard v-else-if="active === 'battery'" title="电池健康与损耗" subtitle="Windows Battery IOCTL" :rows="batteryRows" />
+    <SpecTableCard v-else-if="active === 'expansion'" title="网络与扩展" subtitle="SMBIOS Type 9 / 网络适配器 / 音频设备" :rows="expansionRows" />
+    <SpecTableCard v-else-if="active === 'battery'" title="电池与供电" subtitle="Windows Battery IOCTL" :rows="batteryRows" />
     <SpecTableCard v-else-if="active === 'os'" title="操作系统环境" :rows="osRows" />
   </div>
 </template>

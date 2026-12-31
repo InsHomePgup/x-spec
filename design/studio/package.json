@@ -1,5 +1,5 @@
 {
-  "name": "@speclens/design-studio",
+  "name": "@x-spec/design-studio",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@speclens/contracts": "workspace:*",
+    "@x-spec/contracts": "workspace:*",
     "html-to-image": "^1.11.13",
     "lucide-vue-next": "^0.511.0",
     "vue": "^3.5.13"

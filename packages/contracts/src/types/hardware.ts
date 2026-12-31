@@ -1,7 +1,5 @@
 export type DeviceCategory = 'desktop' | 'laptop' | 'workstation'
 
-export type Severity = 'healthy' | 'info' | 'warning' | 'critical'
-
 export interface CpuSpec {
   model: string
   vendor: 'AMD' | 'Intel'
@@ -107,6 +105,14 @@ export interface BatterySpec {
   status: 'charging' | 'discharging' | 'full' | 'ac'
 }
 
+export interface ExpansionSpec {
+  freeMemorySlots: number
+  freeM2Slots: number
+  freePcieSlots: number
+  networkAdapter: string
+  audioCodec: string
+}
+
 export interface OsSpec {
   name: string
   edition: string
@@ -131,5 +137,6 @@ export interface HardwareProfile {
   displays: DisplaySpec[]
   motherboard: MotherboardSpec
   battery: BatterySpec | null
+  expansion: ExpansionSpec
   os: OsSpec
 }

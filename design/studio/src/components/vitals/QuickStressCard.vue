@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StressTestSnapshot } from '@speclens/contracts'
+import type { StressTestSnapshot } from '@x-spec/contracts'
 import { AlertTriangle, CheckCircle2, Flame, Square } from 'lucide-vue-next'
 import { computed } from 'vue'
 
@@ -21,43 +21,43 @@ const progressPct = computed(() =>
 const verdictStyle = computed(() => {
   if (props.snapshot.verdict === 'throttled') {
     return {
-      bg: 'var(--sl-rose-soft)',
-      border: 'var(--sl-rose-border)',
-      color: 'var(--sl-rose)',
+      bg: 'var(--xs-amber-soft)',
+      border: 'var(--xs-amber-border)',
+      color: 'var(--xs-amber)',
       icon: AlertTriangle,
     }
   }
   if (props.snapshot.verdict === 'healthy') {
     return {
-      bg: 'var(--sl-emerald-soft)',
-      border: 'var(--sl-emerald-border)',
-      color: 'var(--sl-emerald)',
+      bg: 'var(--xs-emerald-soft)',
+      border: 'var(--xs-emerald-border)',
+      color: 'var(--xs-emerald)',
       icon: CheckCircle2,
     }
   }
   return {
-    bg: 'var(--sl-surface-muted)',
-    border: 'var(--sl-border)',
-    color: 'var(--sl-text-secondary)',
+    bg: 'var(--xs-surface-muted)',
+    border: 'var(--xs-border)',
+    color: 'var(--xs-text-secondary)',
     icon: Flame,
   }
 })
 </script>
 
 <template>
-  <section class="sl-card flex flex-col gap-3.5 p-5">
+  <section class="xs-card flex flex-col gap-3.5 p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h3 class="text-[14px] font-semibold" style="color: var(--sl-text)">极速散热压测（30 秒）</h3>
-        <p class="mt-0.5 text-[12px]" style="color: var(--sl-text-muted)">
-          用于快速判断陌生电脑/二手本在高负载下是否积灰过热或严重降频，不做长时间极限烤机。
+        <h3 class="text-[14px] font-semibold" style="color: var(--xs-text)">极速散热压测（30 秒）</h3>
+        <p class="mt-0.5 text-[12px]" style="color: var(--xs-text-muted)">
+          观察台式机或笔记本在高负载下的峰值温度与持续主频，不做长时间极限烤机。
         </p>
       </div>
       <button
         v-if="!snapshot.running"
         type="button"
         class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90"
-        style="background: var(--sl-accent)"
+        style="background: var(--xs-accent)"
         @click="emit('start')"
       >
         <Flame class="h-3.5 w-3.5" />
@@ -67,7 +67,7 @@ const verdictStyle = computed(() => {
         v-else
         type="button"
         class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-4 text-[12.5px] font-medium transition-colors"
-        style="background: var(--sl-rose-soft); border-color: var(--sl-rose-border); color: var(--sl-rose)"
+        style="background: var(--xs-rose-soft); border-color: var(--xs-rose-border); color: var(--xs-rose)"
         @click="emit('stop')"
       >
         <Square class="h-3.5 w-3.5" />
@@ -75,12 +75,12 @@ const verdictStyle = computed(() => {
       </button>
     </div>
 
-    <div v-if="snapshot.running || snapshot.elapsedSec > 0" class="h-1.5 w-full overflow-hidden rounded-full" style="background: var(--sl-surface-muted)">
+    <div v-if="snapshot.running || snapshot.elapsedSec > 0" class="h-1.5 w-full overflow-hidden rounded-full" style="background: var(--xs-surface-muted)">
       <div
         class="h-full rounded-full transition-all duration-300"
         :style="{
           width: `${progressPct}%`,
-          background: snapshot.verdict === 'throttled' ? 'var(--sl-rose)' : snapshot.verdict === 'healthy' ? 'var(--sl-emerald)' : 'var(--sl-accent)',
+          background: snapshot.verdict === 'throttled' ? 'var(--xs-amber)' : snapshot.verdict === 'healthy' ? 'var(--xs-emerald)' : 'var(--xs-accent)',
         }"
       />
     </div>
@@ -93,20 +93,20 @@ const verdictStyle = computed(() => {
         <component :is="verdictStyle.icon" class="mt-0.5 h-4 w-4 shrink-0" :style="{ color: verdictStyle.color }" />
         <div>
           <p class="text-[12.5px] font-semibold" :style="{ color: verdictStyle.color }">{{ snapshot.verdictTitle }}</p>
-          <p class="mt-0.5 text-[11.5px]" style="color: var(--sl-text-secondary)">{{ snapshot.verdictDetail }}</p>
+          <p class="mt-0.5 text-[11.5px]" style="color: var(--xs-text-secondary)">{{ snapshot.verdictDetail }}</p>
         </div>
       </div>
 
       <div v-if="snapshot.elapsedSec > 0" class="flex shrink-0 items-center gap-4 text-[11.5px] tabular-nums">
         <div>
-          <span class="block text-[10.5px]" style="color: var(--sl-text-muted)">CPU 峰值</span>
-          <span class="font-mono-num font-semibold" style="color: var(--sl-text)">
+          <span class="block text-[10.5px]" style="color: var(--xs-text-muted)">CPU 峰值</span>
+          <span class="font-mono-num font-semibold" style="color: var(--xs-text)">
             {{ snapshot.peakCpuTempC !== null ? `${snapshot.peakCpuTempC}°C` : '需深度传感' }}
           </span>
         </div>
         <div>
-          <span class="block text-[10.5px]" style="color: var(--sl-text-muted)">持续最低主频</span>
-          <span class="font-mono-num font-semibold" style="color: var(--sl-text)">
+          <span class="block text-[10.5px]" style="color: var(--xs-text-muted)">持续最低主频</span>
+          <span class="font-mono-num font-semibold" style="color: var(--xs-text)">
             {{ snapshot.minSustainedClockGhz !== null ? `${snapshot.minSustainedClockGhz.toFixed(2)} GHz` : '--' }}
           </span>
         </div>

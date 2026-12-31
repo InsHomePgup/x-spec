@@ -69,8 +69,8 @@ export const BASELINE_BENCHMARKS: Record<string, BenchmarkResult> = {
     ],
   },
 
-  'used-laptop': {
-    completedAt: '2026-12-31 13:20',
+  'laptop-ultrabook': {
+    completedAt: '2026-12-31 13:40',
     durationSec: 29,
     compositeScore: 44,
     positioningLabel: '受内存单通道与 SSD 降速影响 · 略低于同级平均',

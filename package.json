@@ -1,24 +1,24 @@
 {
-  "name": "speclens",
+  "name": "x-spec",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.15.0",
-  "description": "Minimalist Windows hardware inspection, health diagnostics, and quick-benchmark tool.",
+  "description": "X-Spec (窗明几净) — Minimalist Windows hardware inspection & quick-benchmark tool for laptops and desktops.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/InsHomePgup/speclens.git"
+    "url": "https://github.com/InsHomePgup/x-spec.git"
   },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev:design": "pnpm --filter @speclens/design-studio dev",
-    "build:design": "pnpm --filter @speclens/design-studio build",
-    "preview:design": "pnpm --filter @speclens/design-studio preview",
+    "dev:design": "pnpm --filter @x-spec/design-studio dev",
+    "build:design": "pnpm --filter @x-spec/design-studio build",
+    "preview:design": "pnpm --filter @x-spec/design-studio preview",
     "typecheck": "pnpm -r --if-present typecheck",
-    "build": "pnpm --filter @speclens/contracts typecheck && pnpm --filter @speclens/design-studio build",
+    "build": "pnpm --filter @x-spec/contracts typecheck && pnpm --filter @x-spec/design-studio build",
     "release": "release-it",
     "release:dry": "release-it --dry-run"
   },
