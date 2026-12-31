@@ -12,10 +12,11 @@
   --xs-text: #101828;
   --xs-text-secondary: #475467;
   --xs-text-muted: #667085;
-  --xs-accent: #4f46e5;
-  --xs-accent-hover: #4338ca;
-  --xs-accent-soft: #eef2ff;
-  --xs-accent-border: #c7d2fe;
+  --xs-accent: #0284c7;
+  --xs-accent-hover: #0369a1;
+  --xs-accent-soft: #f0f9ff;
+  --xs-accent-border: #bae6fd;
+  --xs-on-accent: #ffffff;
 
   --xs-emerald: #059669;
   --xs-emerald-soft: #ecfdf5;
@@ -44,10 +45,11 @@
   --xs-text: #f3f5f8;
   --xs-text-secondary: #a7b0be;
   --xs-text-muted: #757f90;
-  --xs-accent: #818cf8;
-  --xs-accent-hover: #9aa3fb;
-  --xs-accent-soft: rgba(99, 102, 241, 0.14);
-  --xs-accent-border: rgba(129, 140, 248, 0.35);
+  --xs-accent: #38bdf8;
+  --xs-accent-hover: #7dd3fc;
+  --xs-accent-soft: rgba(14, 165, 233, 0.14);
+  --xs-accent-border: rgba(56, 189, 248, 0.34);
+  --xs-on-accent: #ffffff;
 
   --xs-emerald: #34d399;
   --xs-emerald-soft: rgba(16, 185, 129, 0.12);

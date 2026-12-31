@@ -56,8 +56,8 @@ const verdictStyle = computed(() => {
       <button
         v-if="!snapshot.running"
         type="button"
-        class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90"
-        style="background: var(--xs-accent)"
+        class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium transition-opacity hover:opacity-90"
+        style="background: var(--xs-accent); color: var(--xs-on-accent, #ffffff)"
         @click="emit('start')"
       >
         <Flame class="h-3.5 w-3.5" />

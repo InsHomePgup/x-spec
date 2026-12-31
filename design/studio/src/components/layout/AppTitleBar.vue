@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Activity, Cpu, Gauge, LayoutGrid, Moon, Share2, Sun } from 'lucide-vue-next'
+import type { BrandPresetId } from '../../composables/useBrandPreset'
 import type { AppTab } from '../../composables/useXSpec'
 import type { ThemeMode } from '../../composables/useTheme'
+import BrandLogo from '../brand/BrandLogo.vue'
 
 defineProps<{
   activeTab: AppTab
   theme: ThemeMode
+  brandPreset: BrandPresetId
 }>()
 
 const emit = defineEmits<{
@@ -28,17 +31,7 @@ const TABS: { id: AppTab; label: string; icon: typeof LayoutGrid }[] = [
     style="background: var(--xs-surface); border-color: var(--xs-border)"
   >
     <div class="flex min-w-0 items-center gap-2.5">
-      <div
-        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-        style="background: var(--xs-accent); color: #ffffff"
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="4" opacity="0.45" />
-          <path d="M8 8l8 8M16 8l-8 8" />
-          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-        </svg>
-      </div>
+      <BrandLogo :preset="brandPreset" :size="28" />
       <div class="flex items-baseline gap-1.5">
         <span class="text-[14px] font-semibold tracking-tight" style="color: var(--xs-text)">X-Spec</span>
         <span class="hidden text-[11px] sm:inline" style="color: var(--xs-text-muted)">窗明几净</span>

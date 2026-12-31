@@ -3,12 +3,15 @@ import type { BenchmarkResult, HardwareProfile } from '@x-spec/contracts'
 import { toPng } from 'html-to-image'
 import { Check, Copy, Download, X } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
+import type { BrandPreset } from '../../composables/useBrandPreset'
+import BrandLogo from '../brand/BrandLogo.vue'
 
 const props = defineProps<{
   open: boolean
   profile: HardwareProfile
   benchmark: BenchmarkResult | null
   markdown: string
+  brandPreset: BrandPreset
 }>()
 
 const emit = defineEmits<{
@@ -89,15 +92,15 @@ async function copyMarkdown() {
 
         <div class="flex flex-wrap items-center gap-4 border-b px-5 py-2.5 text-[12px]" style="border-color: var(--xs-border-subtle); color: var(--xs-text-secondary)">
           <label class="inline-flex cursor-pointer items-center gap-1.5">
-            <input v-model="cardDark" type="checkbox" class="accent-indigo-600" />
+            <input v-model="cardDark" type="checkbox" :style="{ accentColor: 'var(--xs-accent)' }" />
             <span>深色卡片</span>
           </label>
           <label class="inline-flex cursor-pointer items-center gap-1.5">
-            <input v-model="includeBenchmark" type="checkbox" class="accent-indigo-600" />
+            <input v-model="includeBenchmark" type="checkbox" :style="{ accentColor: 'var(--xs-accent)' }" />
             <span>包含跑分</span>
           </label>
           <label class="inline-flex cursor-pointer items-center gap-1.5">
-            <input v-model="includeExpansion" type="checkbox" class="accent-indigo-600" />
+            <input v-model="includeExpansion" type="checkbox" :style="{ accentColor: 'var(--xs-accent)' }" />
             <span>包含扩展与网卡</span>
           </label>
         </div>
@@ -115,8 +118,8 @@ async function copyMarkdown() {
             <div class="flex items-start justify-between gap-4">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="inline-block h-2 w-2 rounded-full" style="background: #6366f1" />
-                  <span class="text-[11px] font-medium opacity-65">X-Spec · 窗明几净</span>
+                  <BrandLogo :preset="brandPreset.id" :size="20" />
+                  <span class="text-[11px] font-medium opacity-70">X-Spec · 窗明几净</span>
                 </div>
                 <h4 class="mt-1.5 text-[17px] font-semibold tracking-tight">{{ profile.identity.brand }} {{ profile.identity.model }}</h4>
                 <p class="mt-0.5 text-[11.5px] opacity-65">
@@ -127,7 +130,7 @@ async function copyMarkdown() {
                 v-if="includeBenchmark && benchmark"
                 class="shrink-0 text-right"
               >
-                <div class="font-mono-num text-[22px] font-semibold leading-none" style="color: #818cf8">{{ benchmark.totalScore.toLocaleString('en-US') }}</div>
+                <div class="font-mono-num text-[22px] font-semibold leading-none" :style="{ color: cardDark ? brandPreset.exportAccent : brandPreset.light.accent }">{{ benchmark.totalScore.toLocaleString('en-US') }}</div>
                 <div class="mt-1 font-mono-num text-[10px] opacity-65">{{ benchmark.tier }} · {{ benchmark.algorithmVersion }}</div>
               </span>
             </div>
@@ -169,8 +172,8 @@ async function copyMarkdown() {
           <button
             type="button"
             :disabled="exporting"
-            class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-medium text-white disabled:opacity-60"
-            style="background: var(--xs-accent)"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-medium disabled:opacity-60"
+            style="background: var(--xs-accent); color: var(--xs-on-accent, #ffffff)"
             @click="downloadPng"
           >
             <Download class="h-3.5 w-3.5" />

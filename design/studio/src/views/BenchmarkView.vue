@@ -116,8 +116,8 @@ async function copyBattleReport() {
           <button
             type="button"
             :disabled="progress.running"
-            class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium text-white transition-opacity disabled:opacity-60"
-            style="background: var(--xs-accent)"
+            class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-[12.5px] font-medium transition-opacity disabled:opacity-60"
+            style="background: var(--xs-accent); color: var(--xs-on-accent, #ffffff)"
             @click="emit('run')"
           >
             <RotateCcw v-if="result && !progress.running" class="h-3.5 w-3.5" />
