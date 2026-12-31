@@ -23,8 +23,8 @@
 | `--xs-text` | `#101828` | 主文字（高对比） |
 | `--xs-text-secondary` | `#475467` | 次要说明文字 |
 | `--xs-text-muted` | `#667085` | 字段标签与元数据 |
-| `--xs-accent` | `#4F46E5` | 克制主色（Indigo 600） |
-| `--xs-accent-soft` | `#EEF2FF` | 主色浅底高亮 |
+| `--xs-accent` | `#0284C7` | 默认主色（青蓝 X 光，可在设置内切换 4 套方案） |
+| `--xs-accent-soft` | `#F0F9FF` | 主色浅底高亮 |
 
 ### 深色模式（Dark）
 | Token | 色值 | 用途 |
@@ -38,8 +38,8 @@
 | `--xs-text` | `#F3F5F8` | 主文字 |
 | `--xs-text-secondary` | `#A7B0BE` | 次要说明文字 |
 | `--xs-text-muted` | `#757F90` | 字段标签与元数据 |
-| `--xs-accent` | `#818CF8` | 克制主色（Indigo 400） |
-| `--xs-accent-soft` | `rgba(99, 102, 241, 0.14)` | 主色深底高亮 |
+| `--xs-accent` | `#38BDF8` | 默认主色（青蓝 X 光，可在设置内切换 4 套方案） |
+| `--xs-accent-soft` | `rgba(14, 165, 233, 0.14)` | 主色深底高亮 |
 
 ## 3. 排版规范
 
@@ -63,4 +63,13 @@
   2. **详细规格（Details）**：分类键值参数表（含「网络与扩展」及「电池」），支持一键复制。
   3. **快速跑分（Benchmark）**：综合分 + 5 阶段进度条 + 物理指标参考对比 + 4 大场景胜任度评级。
   4. **实时与散热（Vitals）**：传感模式指示（PawnIO 深度 vs 基础无驱动优雅降级）+ 轻量 SVG 实时曲线 + 30 秒极速散热压测。
-- **全局动作**：右上角「导出配置图」（PNG 卡片导出 + Markdown 复制）与深浅色切换。
+- **全局动作**：右上角提供「导出配置图」（PNG 卡片导出 + Markdown 复制）、深浅色切换与 **「设置」齿轮图标**（外观模式、4 套内置应用图标与主色切换、硬件传感模式切换，均自动持久化）。
+
+## 5. 内置 4 套官方图标与主色方案（`assets/icons/`）
+
+| ID | 名称 | 浅色 / 深色主色 | 文件 |
+| :--- | :--- | :--- | :--- |
+| `xray-blue`（默认） | 青蓝 X 光 | `#0284C7` / `#38BDF8` | `assets/icons/x-spec-xray-blue.svg` |
+| `graphite-lens` | 冷冽石墨 | `#1E293B` / `#E2E8F0` | `assets/icons/x-spec-graphite-lens.svg` |
+| `silicon-teal` | 钛青芯片 | `#0F766E` / `#2DD4BF` | `assets/icons/x-spec-silicon-teal.svg` |
+| `pure-mono` | 极简黑白 | `#18181B` / `#F4F4F5` | `assets/icons/x-spec-pure-mono.svg` |

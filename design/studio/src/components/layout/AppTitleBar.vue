@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, Cpu, Gauge, LayoutGrid, Moon, Share2, Sun } from 'lucide-vue-next'
+import { Activity, Cpu, Gauge, LayoutGrid, Moon, Settings, Share2, Sun } from 'lucide-vue-next'
 import type { BrandPresetId } from '../../composables/useBrandPreset'
 import type { AppTab } from '../../composables/useXSpec'
 import type { ThemeMode } from '../../composables/useTheme'
@@ -14,6 +14,7 @@ defineProps<{
 const emit = defineEmits<{
   'update:tab': [tab: AppTab]
   'open-export': []
+  'open-settings': []
   'toggle-theme': []
 }>()
 
@@ -79,6 +80,16 @@ const TABS: { id: AppTab; label: string; icon: typeof LayoutGrid }[] = [
       >
         <Sun v-if="theme === 'dark'" class="h-3.5 w-3.5" />
         <Moon v-else class="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors hover:border-[var(--xs-accent-border)]"
+        style="background: var(--xs-surface); border-color: var(--xs-border); color: var(--xs-text-secondary)"
+        title="设置（外观 / 图标 / 传感模式）"
+        aria-label="打开设置"
+        @click="emit('open-settings')"
+      >
+        <Settings class="h-3.5 w-3.5" />
       </button>
     </div>
   </div>

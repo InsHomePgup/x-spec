@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MOCK_SCENARIOS, type MockScenarioId, type SensorAccessMode } from '@x-spec/contracts'
-import { Monitor, Moon, Palette, ShieldCheck, ShieldOff, Sun } from 'lucide-vue-next'
+import { Monitor, Moon, ShieldCheck, ShieldOff, Sun } from 'lucide-vue-next'
 import type { ViewportPreset } from '../../composables/useXSpec'
 import type { ThemeMode } from '../../composables/useTheme'
 
@@ -9,7 +9,6 @@ defineProps<{
   viewportPreset: ViewportPreset
   sensorMode: SensorAccessMode
   theme: ThemeMode
-  brandName: string
   disabled?: boolean
 }>()
 
@@ -17,7 +16,6 @@ const emit = defineEmits<{
   'update:scenario': [id: MockScenarioId]
   'update:viewport': [preset: ViewportPreset]
   'update:sensor': [mode: SensorAccessMode]
-  'open-logo': []
   'toggle-theme': []
 }>()
 
@@ -93,16 +91,6 @@ const VIEWPORTS: { id: ViewportPreset; label: string }[] = [
         <ShieldCheck v-if="sensorMode === 'deep'" class="h-3.5 w-3.5" />
         <ShieldOff v-else class="h-3.5 w-3.5" />
         <span>{{ sensorMode === 'deep' ? '深度传感' : '基础无驱动' }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 transition-colors hover:border-[var(--xs-accent-border)]"
-        style="background: var(--xs-surface); border-color: var(--xs-border); color: var(--xs-text)"
-        @click="emit('open-logo')"
-      >
-        <Palette class="h-3.5 w-3.5" style="color: var(--xs-accent)" />
-        <span>Logo · {{ brandName }}</span>
       </button>
 
       <button

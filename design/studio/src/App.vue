@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import LogoShowcaseModal from './components/brand/LogoShowcaseModal.vue'
 import ExportCardModal from './components/export/ExportCardModal.vue'
 import AppTitleBar from './components/layout/AppTitleBar.vue'
+import SettingsModal from './components/settings/SettingsModal.vue'
 import StudioToolbar from './components/studio/StudioToolbar.vue'
 import { useBrandPreset } from './composables/useBrandPreset'
 import { useTheme } from './composables/useTheme'
@@ -12,12 +12,12 @@ import DetailsView from './views/DetailsView.vue'
 import OverviewView from './views/OverviewView.vue'
 import VitalsView from './views/VitalsView.vue'
 
-const { theme, toggleTheme } = useTheme()
+const { theme, toggleTheme, setTheme } = useTheme()
 const { brandPresetId, activePreset, setBrandPreset } = useBrandPreset()
 const xs = useXSpec()
 
 const exportOpen = ref(false)
-const logoOpen = ref(false)
+const settingsOpen = ref(false)
 const detailCategory = ref<string>('cpu')
 
 const frameClass = computed(() => {
@@ -39,12 +39,10 @@ function openDetailsCategory(category: string) {
       :viewport-preset="xs.viewportPreset.value"
       :sensor-mode="xs.sensorMode.value"
       :theme="theme"
-      :brand-name="activePreset.name"
       :disabled="xs.benchmarkProgress.value.running"
       @update:scenario="xs.loadScenario"
       @update:viewport="xs.viewportPreset.value = $event"
       @update:sensor="xs.setSensorMode"
-      @open-logo="logoOpen = true"
       @toggle-theme="toggleTheme"
     />
 
@@ -63,6 +61,7 @@ function openDetailsCategory(category: string) {
           :brand-preset="brandPresetId"
           @update:tab="xs.activeTab.value = $event"
           @open-export="exportOpen = true"
+          @open-settings="settingsOpen = true"
           @toggle-theme="toggleTheme"
         />
 
@@ -134,11 +133,15 @@ function openDetailsCategory(category: string) {
       @toast="xs.showToast"
     />
 
-    <LogoShowcaseModal
-      :open="logoOpen"
-      :active-preset="brandPresetId"
-      @close="logoOpen = false"
-      @select="(id) => { setBrandPreset(id); xs.showToast(`已切换 Logo 与主色方案`) }"
+    <SettingsModal
+      :open="settingsOpen"
+      :theme="theme"
+      :brand-preset="brandPresetId"
+      :sensor-mode="xs.sensorMode.value"
+      @close="settingsOpen = false"
+      @update:theme="setTheme"
+      @update:brand="(id) => { setBrandPreset(id); xs.showToast('已切换应用图标与主色调') }"
+      @update:sensor="xs.setSensorMode"
     />
 
     <Transition

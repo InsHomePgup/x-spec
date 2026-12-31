@@ -99,7 +99,21 @@ export const BRAND_PRESETS: BrandPreset[] = [
   },
 ]
 
-const brandPresetId = ref<BrandPresetId>('xray-blue')
+const STORAGE_KEY = 'x-spec-brand-preset'
+
+function readInitialPreset(): BrandPresetId {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved && BRAND_PRESETS.some((p) => p.id === saved)) {
+      return saved as BrandPresetId
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'xray-blue'
+}
+
+const brandPresetId = ref<BrandPresetId>(readInitialPreset())
 
 export function useBrandPreset() {
   const { theme } = useTheme()
@@ -125,6 +139,11 @@ export function useBrandPreset() {
 
   function setBrandPreset(id: BrandPresetId) {
     brandPresetId.value = id
+    try {
+      localStorage.setItem(STORAGE_KEY, id)
+    } catch {
+      // ignore storage errors
+    }
   }
 
   return {
