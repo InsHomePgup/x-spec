@@ -1,3 +1,4 @@
+@import "./fonts.css";
 @import "tailwindcss";
 
 :root {
@@ -71,14 +72,16 @@ body,
   margin: 0;
   background: var(--xs-canvas);
   color: var(--xs-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "Inter", "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .font-mono-num {
-  font-family: "Maple Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", "Maple Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 1;
 }
 
 .tabular-nums {

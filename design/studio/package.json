@@ -10,6 +10,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@x-spec/contracts": "workspace:*",
     "html-to-image": "^1.11.13",
     "lucide-vue-next": "^0.511.0",

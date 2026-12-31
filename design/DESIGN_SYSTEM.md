@@ -43,8 +43,10 @@
 
 ## 3. 排版规范
 
-- **UI 字体**：`-apple-system, BlinkMacSystemFont, "Segoe UI", "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif`
-- **等宽/参数字体**：`"Maple Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace`
+采用 **方案 A（内嵌轻量英数可变字体 + 中文系统回退）**，在陌生 Windows 电脑上零联网、仅约 **87 KB** 体积即可获得跨机器一致的精密仪器级排版：
+
+- **UI 字体栈**：`"Inter", "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif`（仅内嵌 `inter-latin-wght-normal.woff2` ~48 KB，开启 `font-feature-settings: "cv02", "cv03", "cv04", "cv11"`）
+- **等宽/参数字体栈（`.font-mono-num`）**：`"JetBrains Mono", "Maple Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace`（仅内嵌 `jetbrains-mono-latin-wght-normal.woff2` ~39 KB，开启 `zero` 斜杠零，清晰区分 `0/O` 与 `1/I/l`）
 - **强制 `tabular-nums`**：所有温度、频率、功耗、分数、带宽、通电小时、容量百分比必须启用 `font-variant-numeric: tabular-nums`。
 - **圆角节奏**：窗口外壳 `14px`、主卡片 `12px`、内部子卡/按钮 `8px`、胶囊标签 `6px` / `9999px`。
 

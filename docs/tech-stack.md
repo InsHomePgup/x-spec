@@ -20,6 +20,7 @@
 | 框架 | **Vue 3.5+（`<script setup lang="ts">`）** | 响应式模型清晰，组件拆分成本低，社区生态成熟 |
 | 类型系统 | **TypeScript（`strict: true`）** | 前后端契约强类型约束，降低 LLM 协作时的接口漂移风险 |
 | 样式 | **Tailwind CSS v4（`@tailwindcss/vite`）** | 零 runtime 样式开销，配合语义 CSS Variables 实现深浅双色无缝切换 |
+| 字体 | **`@fontsource-variable/inter` + `@fontsource-variable/jetbrains-mono`** | 仅打包 Latin 可变字体 WOFF2（约 87 KB 离线内嵌），中文回退系统字体，兼顾跨机颜值与便携体积 |
 | 图标 | **`lucide-vue-next`** | 线性克制、统一描边粗细，契合 Linear / Raycast 极简美学 |
 | 图表 | **自定义轻量原生 SVG Sparkline** | 实时监控仅需平滑折线与面积填充，避免引入数百 KB 的重型图表库 |
 | 配置卡片导出 | **`html-to-image`** | 纯前端将 DOM 配置卡片导出为高清 PNG，与界面样式 100% 一致 |
