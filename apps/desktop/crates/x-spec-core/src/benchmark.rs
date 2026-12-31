@@ -169,7 +169,7 @@ where
     let mut mem_buf = vec![0xA5u8; buf_len];
     let tm = Instant::now();
     for pass in 0..6u8 {
-        for chunk in mem_buf.chunks_exact_mut(4096) {
+        for chunk in mem_buf.as_chunks_mut::<4096>().0 {
             chunk[0] = pass;
             chunk[2048] = pass.wrapping_add(1);
         }

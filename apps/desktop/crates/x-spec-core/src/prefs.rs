@@ -1,19 +1,10 @@
 use std::fs;
 use std::path::PathBuf;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct UiPrefs {
     pub dark_mode: bool,
     pub brand_index: i32,
-}
-
-impl Default for UiPrefs {
-    fn default() -> Self {
-        Self {
-            dark_mode: false,
-            brand_index: 0,
-        }
-    }
 }
 
 fn prefs_path() -> Option<PathBuf> {

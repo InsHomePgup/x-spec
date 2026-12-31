@@ -114,11 +114,7 @@ pub fn collect_gpus() -> Vec<GpuSpec> {
 
                 let dedicated_gb = desc.DedicatedVideoMemory as f64 / 1_073_741_824.0;
                 let is_discrete = dedicated_gb >= 1.5 || desc.VendorId == 0x10DE;
-                let vram_gb = if is_discrete {
-                    (dedicated_gb * 10.0).round() / 10.0
-                } else {
-                    (dedicated_gb * 10.0).round() / 10.0
-                };
+                let vram_gb = (dedicated_gb * 10.0).round() / 10.0;
                 let name_l = name.to_ascii_lowercase();
                 let driver_version = drivers
                     .iter()

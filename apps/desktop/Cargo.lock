@@ -5848,14 +5848,31 @@ dependencies = [
  "chrono",
  "embed-resource",
  "png",
- "serde",
  "serde_json",
  "slint",
- "slint-build",
+ "x-spec-core",
+ "x-spec-ui",
+]
+
+[[package]]
+name = "x-spec-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
  "sysinfo",
  "thiserror 2.0.28",
  "windows 0.58.0",
  "wmi",
+]
+
+[[package]]
+name = "x-spec-ui"
+version = "0.1.0"
+dependencies = [
+ "slint",
+ "slint-build",
 ]
 
 [[package]]

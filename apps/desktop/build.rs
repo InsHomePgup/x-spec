@@ -1,9 +1,4 @@
 fn main() {
-    if let Err(err) = slint_build::compile("ui/app.slint") {
-        eprintln!("Failed to compile Slint UI: {err}");
-        std::process::exit(1);
-    }
-
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         println!("cargo:rerun-if-changed=assets/x-spec.rc");
         println!("cargo:rerun-if-changed=assets/x-spec-dev.rc");

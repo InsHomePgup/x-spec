@@ -1,14 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_state;
-mod benchmark;
 mod chart;
-mod collectors;
-mod error;
-mod models;
-mod prefs;
-mod sensors;
 mod shots;
+
+pub use x_spec_core::{benchmark, collectors, error, models, prefs, sensors};
+pub use x_spec_ui::*;
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -24,8 +21,6 @@ use models::HardwareProfile;
 use prefs::{load_prefs, save_prefs, UiPrefs};
 use sensors::VitalsMonitor;
 use slint::{ComponentHandle, SharedString, Timer, TimerMode};
-
-slint::include_modules!();
 
 fn copy_text(text: &str) -> bool {
     arboard::Clipboard::new()
