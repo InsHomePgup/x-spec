@@ -164,7 +164,7 @@ const osRows = computed<SpecRow[]>(() => [
 
     <SpecTableCard v-if="active === 'cpu'" title="处理器规格" subtitle="来自 CPUID 与系统拓扑接口" :rows="cpuRows" />
 
-    <div v-else-if="active === 'gpu'" :class="profile.gpus.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'">
+    <div v-else-if="active === 'gpu'" :class="profile.gpus.length > 1 ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'">
       <SpecTableCard
         v-for="gpu in profile.gpus"
         :key="gpu.model"
@@ -184,7 +184,7 @@ const osRows = computed<SpecRow[]>(() => [
 
     <template v-else-if="active === 'memory'">
       <SpecTableCard title="内存控制器摘要" subtitle="来自 SMBIOS Type 16 / 17" :rows="memorySummaryRows" />
-      <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div class="grid gap-2.5" :class="profile.memory.modules.length > 2 ? 'grid-cols-4' : 'grid-cols-2'">
         <div
           v-for="mod in profile.memory.modules"
           :key="mod.slotLabel"
@@ -218,7 +218,7 @@ const osRows = computed<SpecRow[]>(() => [
       </div>
     </template>
 
-    <div v-else-if="active === 'storage'" :class="profile.storage.length > 1 ? 'grid grid-cols-1 gap-3 md:grid-cols-2' : 'flex flex-col gap-3'">
+    <div v-else-if="active === 'storage'" :class="profile.storage.length > 1 ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'">
       <SpecTableCard
         v-for="drive in profile.storage"
         :key="drive.model"

@@ -38,7 +38,7 @@ const memoryUpgradeLabel = computed(() => {
 
 <template>
   <!-- Laptop adaptive row: Battery & Power + Upgradeability & Connectivity -->
-  <section v-if="profile.battery?.present" class="grid grid-cols-1 gap-3 md:grid-cols-2">
+  <section v-if="profile.battery?.present" class="grid grid-cols-2 gap-3">
     <button
       type="button"
       class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"
@@ -114,7 +114,7 @@ const memoryUpgradeLabel = computed(() => {
   </section>
 
   <!-- Desktop adaptive row: Expansion Slots + Network & Audio -->
-  <section v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
+  <section v-else class="grid grid-cols-2 gap-3">
     <button
       type="button"
       class="xs-card flex min-w-0 cursor-pointer flex-col justify-between p-3.5 text-left transition-colors hover:border-[var(--xs-accent-border)]"

@@ -62,8 +62,8 @@ async function copySection() {
       <div
         v-for="row in rows"
         :key="row.label"
-        class="grid grid-cols-1 gap-1 px-4 py-2 text-[12px] sm:items-center sm:gap-3"
-        :class="compact ? 'sm:grid-cols-[120px_1fr]' : 'sm:grid-cols-[180px_1fr]'"
+        class="grid items-center gap-3 px-4 py-2 text-[12px]"
+        :class="compact ? 'grid-cols-[116px_1fr]' : 'grid-cols-[172px_1fr]'"
         style="border-color: var(--xs-border-subtle)"
       >
         <dt class="truncate" style="color: var(--xs-text-muted)">{{ row.label }}</dt>

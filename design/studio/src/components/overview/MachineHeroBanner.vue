@@ -35,7 +35,7 @@ async function copyIdentity() {
 </script>
 
 <template>
-  <section class="xs-card flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+  <section class="xs-card flex flex-nowrap items-center justify-between gap-3 px-4 py-3">
     <div class="flex min-w-0 flex-1 items-center gap-3.5">
       <div
         class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
@@ -45,18 +45,18 @@ async function copyIdentity() {
         <Monitor v-else class="h-5 w-5" />
       </div>
       <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-nowrap items-center gap-2 min-w-0">
           <span
-            class="rounded-md px-1.5 py-0.5 text-[10.5px] font-medium"
+            class="shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-medium"
             style="background: var(--xs-accent-soft); color: var(--xs-accent)"
           >
             {{ profile.identity.sourceLabel }}
           </span>
-          <h1 class="truncate text-[16px] font-semibold tracking-tight" style="color: var(--xs-text)">
+          <h1 class="truncate text-[15.5px] font-semibold tracking-tight" :title="fullIdentity" style="color: var(--xs-text)">
             {{ fullIdentity }}
           </h1>
           <span
-            class="rounded-md border px-2 py-0.5 font-mono-num text-[11px]"
+            class="shrink-0 rounded-md border px-2 py-0.5 font-mono-num text-[11px]"
             style="background: var(--xs-surface-muted); border-color: var(--xs-border); color: var(--xs-text-secondary)"
           >
             {{ profile.identity.skuOrSpec }}

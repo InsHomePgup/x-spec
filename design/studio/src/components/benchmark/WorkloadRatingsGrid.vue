@@ -29,7 +29,7 @@ function tierStyle(tier: WorkloadTier) {
 </script>
 
 <template>
-  <section class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+  <section class="grid grid-cols-4 gap-2.5">
     <div v-for="item in workloads" :key="item.id" class="xs-card p-3">
       <div class="flex items-center justify-between gap-2">
         <span class="text-[12.5px] font-semibold" style="color: var(--xs-text)">{{ item.label }}</span>

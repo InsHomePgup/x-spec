@@ -86,7 +86,7 @@ const verdictStyle = computed(() => {
     </div>
 
     <div
-      class="flex flex-col gap-2.5 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-row items-center justify-between gap-3 rounded-xl border p-3"
       :style="{ background: verdictStyle.bg, borderColor: verdictStyle.border }"
     >
       <div class="flex items-start gap-2.5">

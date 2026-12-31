@@ -18,7 +18,7 @@ const detailCategory = ref<string>('cpu')
 
 const frameClass = computed(() => {
   if (xs.viewportPreset.value === 'full') return 'h-full w-full rounded-none'
-  if (xs.viewportPreset.value === 'compact') return 'h-[600px] w-[880px] max-w-full rounded-[14px]'
+  if (xs.viewportPreset.value === 'compact') return 'h-[640px] w-[960px] max-w-full rounded-[14px]'
   return 'h-[720px] w-[1080px] max-w-full rounded-[14px]'
 })
 

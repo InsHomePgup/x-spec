@@ -13,11 +13,11 @@ function barColor(score: number): string {
 </script>
 
 <template>
-  <section class="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
+  <section class="grid grid-cols-5 gap-2.5">
     <div
       v-for="item in subScores"
       :key="item.key"
-      class="xs-card flex min-w-0 flex-col justify-between p-3.5"
+      class="xs-card flex min-w-0 flex-col justify-between p-3"
     >
       <div>
         <div class="flex items-center justify-between gap-2">

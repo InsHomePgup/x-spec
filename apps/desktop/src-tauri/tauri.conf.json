@@ -12,8 +12,8 @@
         "title": "X-Spec · 窗明几净",
         "width": 1080,
         "height": 720,
-        "minWidth": 880,
-        "minHeight": 600,
+        "minWidth": 960,
+        "minHeight": 640,
         "resizable": true
       }
     ]

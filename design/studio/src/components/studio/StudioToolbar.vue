@@ -21,7 +21,7 @@ const emit = defineEmits<{
 
 const VIEWPORTS: { id: ViewportPreset; label: string }[] = [
   { id: 'standard', label: '1080×720' },
-  { id: 'compact', label: '880×600' },
+  { id: 'compact', label: '960×640 最小' },
   { id: 'full', label: '全屏' },
 ]
 </script>
