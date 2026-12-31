@@ -281,10 +281,11 @@ export class MockHardwareProvider implements HardwareProvider {
     if (benchmark) {
       lines.push(
         '',
-        '## 快速跑分摘要',
+        `## 快速跑分摘要（${benchmark.algorithmVersion}）`,
         '',
-        `- 综合评分：**${benchmark.compositeScore}**（${benchmark.positioningLabel}）`,
-        ...benchmark.subScores.map((s) => `- ${s.label}：${s.primaryMetric}（${s.secondaryMetric}）`),
+        `- 综合总分：**${benchmark.totalScore.toLocaleString('en-US')}**（${benchmark.tier} · ${benchmark.tierLabel}）`,
+        `- 定位：${benchmark.positioningLabel}`,
+        ...benchmark.subScores.map((s) => `- ${s.label}：**${s.score.toLocaleString('en-US')}**（${s.primaryMetric} · ${s.secondaryMetric}）`),
       )
     }
 

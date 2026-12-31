@@ -5,6 +5,24 @@ export type BenchmarkStageKey =
   | 'storage'
   | 'gpu'
 
+export type ScoreTier = 'S+' | 'S' | 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C'
+
+export interface RawBenchmarkMetrics {
+  cpuSinglePts: number
+  cpuSingleNote: string
+  cpuMultiPts: number
+  cpuMultiNote: string
+  memBandwidthGbS: number
+  memLatencyNs: number
+  memNote: string
+  diskSeqReadMbS: number
+  diskSeqWriteMbS: number
+  diskRand4kMbS: number
+  diskNote: string
+  gpuComputePts: number
+  gpuNote: string
+}
+
 export interface BenchmarkReferenceBar {
   label: string
   percentOfRef: number
@@ -15,9 +33,9 @@ export interface BenchmarkSubScore {
   key: BenchmarkStageKey
   label: string
   score: number
+  weightPercent: number
   primaryMetric: string
   secondaryMetric: string
-  percentile: number
   reference: BenchmarkReferenceBar
 }
 
@@ -41,9 +59,14 @@ export interface BenchmarkProgress {
 }
 
 export interface BenchmarkResult {
+  algorithmVersion: 'X-Score v1'
   completedAt: string
   durationSec: number
-  compositeScore: number
+  totalScore: number
+  tier: ScoreTier
+  tierLabel: string
+  arithmeticScore: number
+  geometricScore: number
   positioningLabel: string
   subScores: BenchmarkSubScore[]
   workloads: WorkloadRating[]

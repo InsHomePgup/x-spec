@@ -122,7 +122,7 @@ export function useXSpec() {
       benchmarkProgress.value = progress
     })
     benchmarkResult.value = result
-    showToast(`快速跑分完成：综合 ${result.compositeScore} 分`)
+    showToast(`快速跑分完成：${result.totalScore.toLocaleString('en-US')}（${result.tier}）`)
   }
 
   function startStressTest() {

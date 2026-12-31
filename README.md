@@ -60,6 +60,7 @@ pnpm build
 - [技术选型（docs/tech-stack.md）](./docs/tech-stack.md)
 - [系统架构（docs/architecture.md）](./docs/architecture.md)
 - [Windows 硬件采集与跑分方案（docs/windows-hardware-api.md）](./docs/windows-hardware-api.md)
+- [X-Score v1 跑分算法规范（docs/benchmark-scoring.md）](./docs/benchmark-scoring.md)
 - [路线图（docs/roadmap.md）](./docs/roadmap.md)
 
 ## 版本发布

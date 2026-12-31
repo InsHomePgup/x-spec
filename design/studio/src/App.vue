@@ -81,9 +81,11 @@ function openDetailsCategory(category: string) {
 
           <BenchmarkView
             v-else-if="xs.activeTab.value === 'benchmark'"
+            :profile="xs.profile.value"
             :result="xs.benchmarkResult.value"
             :progress="xs.benchmarkProgress.value"
             @run="xs.startBenchmark"
+            @toast="xs.showToast"
           />
 
           <VitalsView

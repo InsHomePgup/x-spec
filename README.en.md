@@ -62,6 +62,7 @@ pnpm build
 - [Tech Stack & ADRs (docs/tech-stack.md)](./docs/tech-stack.md)
 - [Architecture (docs/architecture.md)](./docs/architecture.md)
 - [Windows Hardware API & Benchmark Plan (docs/windows-hardware-api.md)](./docs/windows-hardware-api.md)
+- [X-Score v1 Scoring Algorithm (docs/benchmark-scoring.md)](./docs/benchmark-scoring.md)
 - [Roadmap (docs/roadmap.md)](./docs/roadmap.md)
 
 ## Releases

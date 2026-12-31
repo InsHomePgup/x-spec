@@ -127,8 +127,8 @@ async function copyMarkdown() {
                 v-if="includeBenchmark && benchmark"
                 class="shrink-0 text-right"
               >
-                <div class="font-mono-num text-[24px] font-semibold leading-none" style="color: #818cf8">{{ benchmark.compositeScore }}</div>
-                <div class="mt-1 text-[10px] opacity-60">快测综合</div>
+                <div class="font-mono-num text-[22px] font-semibold leading-none" style="color: #818cf8">{{ benchmark.totalScore.toLocaleString('en-US') }}</div>
+                <div class="mt-1 font-mono-num text-[10px] opacity-65">{{ benchmark.tier }} · {{ benchmark.algorithmVersion }}</div>
               </span>
             </div>
 
