@@ -19,6 +19,13 @@
 | 电池（笔记本） | `CallNtPowerInformation` + Battery IOCTL | 设计容量、当前满充容量、健康度百分比、循环次数、供电状态 | 仅带电池设备展示 |
 | 扩展与网络 | SMBIOS Type 9 + `GetAdaptersAddresses` + WASAPI/注册表 | 空余内存槽、空余 M.2/PCIe 槽、有线/无线网卡、音频编解码器 | 台式机与笔记本均适用 |
 
+### 整机 / 主板标识判定（SMBIOS Type 1 vs Type 2）
+
+用户加装内存或硬盘时最先需要查的是**精确型号**，Phase 2 后端须按以下规则生成 `SystemIdentity`：
+
+- **笔记本 / 品牌整机**：优先读取 SMBIOS **Type 1**（`Manufacturer` + `ProductName` + `Version` + `SKUNumber`），例如 `Lenovo XiaoXin Pro 14 IAP7` / `82SJ`、`ThinkPad X1 Carbon Gen 12` / `21KCCTO1WW`，标记为 **`整机型号`**。
+- **DIY 组装台式机**：若 Type 1 为空或命中常见 OEM 占位符（如 `"System Product Name"`、`"To be filled by O.E.M."`、`"Default string"`），自动提升 SMBIOS **Type 2**（`BaseBoardManufacturer` + `BaseBoardProduct`）为主标题，例如 `ASUS ROG STRIX X870-F GAMING WIFI`，并附带芯片组与插槽信息，标记为 **`主板型号`**。
+
 ### Layer 1 — 可选深度传感器（避免 Windows Defender 报毒）
 
 - **历史陷阱**：开源社区过去普遍使用的 `WinRing0` 驱动已被 Windows Defender 标记为高危漏洞驱动（易触发拦截或蓝屏），**X-Spec 严禁捆绑 `WinRing0`**。

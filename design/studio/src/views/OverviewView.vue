@@ -13,6 +13,7 @@ defineProps<{
 
 const emit = defineEmits<{
   rescan: []
+  toast: [message: string]
   'open-details': [category: string]
   'open-benchmark': []
 }>()
@@ -20,7 +21,12 @@ const emit = defineEmits<{
 
 <template>
   <div class="mx-auto flex max-w-[1040px] flex-col gap-3.5">
-    <MachineHeroBanner :profile="profile" :scanning="scanning" @rescan="emit('rescan')" />
+    <MachineHeroBanner
+      :profile="profile"
+      :scanning="scanning"
+      @rescan="emit('rescan')"
+      @toast="emit('toast', $event)"
+    />
 
     <HardwareBentoGrid :profile="profile" @inspect-category="emit('open-details', $event)" />
 

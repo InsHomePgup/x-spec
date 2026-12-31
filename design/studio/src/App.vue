@@ -70,6 +70,7 @@ function openDetailsCategory(category: string) {
             :scanning="xs.scanning.value"
             :composite-score="xs.benchmarkResult.value?.compositeScore ?? null"
             @rescan="xs.rescan"
+            @toast="xs.showToast"
             @open-details="openDetailsCategory"
             @open-benchmark="xs.activeTab.value = 'benchmark'"
           />

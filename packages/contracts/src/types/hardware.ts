@@ -105,10 +105,19 @@ export interface BatterySpec {
   status: 'charging' | 'discharging' | 'full' | 'ac'
 }
 
+export interface SystemIdentity {
+  brand: string
+  model: string
+  skuOrSpec: string
+  sourceLabel: '整机型号' | '主板型号'
+}
+
 export interface ExpansionSpec {
   freeMemorySlots: number
   freeM2Slots: number
   freePcieSlots: number
+  memoryFormFactor: 'DIMM' | 'SO-DIMM' | '板载'
+  m2SpecNote: string
   networkAdapter: string
   audioCodec: string
 }
@@ -130,6 +139,7 @@ export interface HardwareProfile {
   subtitle: string
   category: DeviceCategory
   collectedAt: string
+  identity: SystemIdentity
   cpu: CpuSpec
   gpus: GpuSpec[]
   memory: MemorySpec

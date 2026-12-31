@@ -80,6 +80,9 @@ const memorySummaryRows = computed<SpecRow[]>(() => [
 ])
 
 const motherboardRows = computed<SpecRow[]>(() => [
+  ...(props.profile.category === 'laptop'
+    ? [{ label: '整机型号 / SKU', value: `${props.profile.identity.brand} ${props.profile.identity.model} (${props.profile.identity.skuOrSpec})` }]
+    : []),
   { label: '主板厂商', value: props.profile.motherboard.manufacturer },
   { label: '主板型号', value: props.profile.motherboard.model },
   { label: '芯片组', value: props.profile.motherboard.chipset },
@@ -93,12 +96,16 @@ const motherboardRows = computed<SpecRow[]>(() => [
 const expansionRows = computed<SpecRow[]>(() => {
   const rows: SpecRow[] = [
     {
-      label: '内存可扩展性',
-      value: props.profile.memory.soldered
-        ? '板载内存，不可扩展'
-        : `空余 ${props.profile.expansion.freeMemorySlots} 个插槽（共 ${props.profile.memory.slotsTotal} 个）`,
+      label: props.profile.identity.sourceLabel,
+      value: `${props.profile.identity.brand} ${props.profile.identity.model} (${props.profile.identity.skuOrSpec})`,
     },
-    { label: '空余 M.2 盘位', value: `${props.profile.expansion.freeM2Slots} 个`, mono: true },
+    {
+      label: '内存规格形态',
+      value: props.profile.memory.soldered
+        ? `${props.profile.expansion.memoryFormFactor}，不可扩展`
+        : `${props.profile.expansion.memoryFormFactor} · 空余 ${props.profile.expansion.freeMemorySlots} 个插槽（共 ${props.profile.memory.slotsTotal} 个）`,
+    },
+    { label: 'M.2 盘位规格', value: props.profile.expansion.m2SpecNote },
   ]
   if (props.profile.category === 'desktop') {
     rows.push({ label: '空余 PCIe 槽位', value: `${props.profile.expansion.freePcieSlots} 个`, mono: true })

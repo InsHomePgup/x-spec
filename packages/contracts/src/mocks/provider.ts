@@ -246,6 +246,7 @@ export class MockHardwareProvider implements HardwareProvider {
       `# ${profile.displayName} — X-Spec（窗明几净）硬件报告`,
       '',
       `- 设备形态：${profile.category === 'laptop' ? '笔记本' : '台式机'}`,
+      `- ${profile.identity.sourceLabel}：${profile.identity.brand} ${profile.identity.model} (${profile.identity.skuOrSpec})`,
       `- 采集时间：${profile.collectedAt}`,
       `- 系统：${profile.os.name} ${profile.os.edition} (Build ${profile.os.build})`,
       '',
@@ -271,7 +272,8 @@ export class MockHardwareProvider implements HardwareProvider {
       '',
       '## 扩展与连接',
       '',
-      `- 内存空槽：${profile.expansion.freeMemorySlots} · 空余 M.2：${profile.expansion.freeM2Slots}${profile.category === 'desktop' ? ` · 空余 PCIe：${profile.expansion.freePcieSlots}` : ''}`,
+      `- 内存形态：${profile.expansion.memoryFormFactor} · 空槽 ${profile.expansion.freeMemorySlots}`,
+      `- M.2 盘位：${profile.expansion.m2SpecNote}${profile.category === 'desktop' ? ` · 空余 PCIe：${profile.expansion.freePcieSlots}` : ''}`,
       `- 网卡：${profile.expansion.networkAdapter}`,
       `- 音频：${profile.expansion.audioCodec}`,
     )

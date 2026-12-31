@@ -118,9 +118,9 @@ async function copyMarkdown() {
                   <span class="inline-block h-2 w-2 rounded-full" style="background: #6366f1" />
                   <span class="text-[11px] font-medium opacity-65">X-Spec · 窗明几净</span>
                 </div>
-                <h4 class="mt-1.5 text-[17px] font-semibold tracking-tight">{{ profile.displayName }}</h4>
+                <h4 class="mt-1.5 text-[17px] font-semibold tracking-tight">{{ profile.identity.brand }} {{ profile.identity.model }}</h4>
                 <p class="mt-0.5 text-[11.5px] opacity-65">
-                  {{ profile.category === 'laptop' ? '笔记本' : '台式机' }} · {{ profile.os.name }} {{ profile.os.edition }} · {{ profile.collectedAt }}
+                  {{ profile.identity.sourceLabel }} · {{ profile.identity.skuOrSpec }} · {{ profile.os.name }} {{ profile.os.edition }}
                 </p>
               </div>
               <span

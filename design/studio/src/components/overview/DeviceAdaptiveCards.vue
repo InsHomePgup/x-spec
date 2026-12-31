@@ -30,8 +30,9 @@ const batteryStatusLabel = computed(() => {
 })
 
 const memoryUpgradeLabel = computed(() => {
-  if (props.profile.memory.soldered) return '板载不可扩展'
-  return `空余 ${props.profile.expansion.freeMemorySlots} 槽`
+  const form = props.profile.expansion.memoryFormFactor
+  if (props.profile.memory.soldered) return `${form} · 不可扩展`
+  return `${form} · 空余 ${props.profile.expansion.freeMemorySlots} 槽`
 })
 </script>
 
@@ -106,8 +107,8 @@ const memoryUpgradeLabel = computed(() => {
       </div>
 
       <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-[11.5px] tabular-nums" style="border-color: var(--xs-border-subtle); color: var(--xs-text-muted)">
-        <span>空余 M.2 盘位：{{ profile.expansion.freeM2Slots }}</span>
-        <span>整机总容量：{{ totalStorageLabel }}</span>
+        <span class="truncate pr-2">{{ profile.expansion.m2SpecNote }}</span>
+        <span class="shrink-0">整机 {{ totalStorageLabel }}</span>
       </div>
     </button>
   </section>
@@ -146,6 +147,10 @@ const memoryUpgradeLabel = computed(() => {
             {{ profile.expansion.freePcieSlots }}
           </span>
         </div>
+      </div>
+      <div class="mt-2.5 flex items-center justify-between text-[11px] tabular-nums" style="color: var(--xs-text-muted)">
+        <span>内存形态：{{ profile.expansion.memoryFormFactor }}</span>
+        <span class="truncate pl-2">{{ profile.expansion.m2SpecNote }}</span>
       </div>
     </button>
 
