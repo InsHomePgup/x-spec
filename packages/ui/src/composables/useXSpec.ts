@@ -4,6 +4,7 @@ import {
   type BenchmarkProgress,
   type BenchmarkResult,
   type HardwareProfile,
+  type HardwareProvider,
   type MockScenarioId,
   type SensorAccessMode,
   type StressTestSnapshot,
@@ -16,16 +17,17 @@ const STRESS_DURATION_SEC = 30
 export type AppTab = 'overview' | 'details' | 'benchmark' | 'vitals'
 export type ViewportPreset = 'standard' | 'compact' | 'full'
 
-const provider = new MockHardwareProvider()
-
-export function useXSpec() {
+export function useXSpec(
+  provider: HardwareProvider = new MockHardwareProvider(),
+  initialScenario: MockScenarioId = 'workstation-desktop',
+) {
   const activeTab = ref<AppTab>('overview')
-  const scenarioId = ref<MockScenarioId>('workstation-desktop')
-  const viewportPreset = ref<ViewportPreset>('standard')
+  const scenarioId = ref<MockScenarioId>(initialScenario)
   const sensorMode = ref<SensorAccessMode>('deep')
 
   const scanning = ref(false)
   const profile = ref<HardwareProfile | null>(null)
+  const loadError = ref<string | null>(null)
   const benchmarkResult = ref<BenchmarkResult | null>(null)
   const benchmarkProgress = ref<BenchmarkProgress>({
     running: false,
@@ -43,6 +45,7 @@ export function useXSpec() {
 
   let tickCounter = 0
   let vitalsTimer: number | null = null
+  let vitalsInFlight = false
   let toastTimer: number | null = null
 
   const latestVitals = computed<VitalsSample | null>(() => {
@@ -82,6 +85,10 @@ export function useXSpec() {
   }
 
   function seedVitals(target: HardwareProfile) {
+    if (provider.mode === 'tauri') {
+      vitalsHistory.value = [provider.sampleVitals(target, sensorMode.value, 1, false)]
+      return
+    }
     const seeded: VitalsSample[] = []
     for (let i = 0; i < 20; i++) {
       tickCounter += 1
@@ -96,24 +103,23 @@ export function useXSpec() {
     stressRunning.value = false
     stressElapsed.value = 0
     scanning.value = true
-    const nextProfile = await provider.getProfile(id)
-    profile.value = nextProfile
-    benchmarkResult.value = provider.getBaselineBenchmark(nextProfile.id)
-    seedVitals(nextProfile)
-    scanning.value = false
+    loadError.value = null
+    try {
+      const nextProfile = await provider.getProfile(id)
+      profile.value = nextProfile
+      benchmarkResult.value = provider.getBaselineBenchmark(nextProfile.id)
+      seedVitals(nextProfile)
+    } catch (err) {
+      loadError.value = err instanceof Error ? err.message : String(err)
+      showToast('硬件信息读取失败，请重试')
+    } finally {
+      scanning.value = false
+    }
   }
 
   async function rescan() {
     await loadScenario(scenarioId.value)
-    showToast('已刷新整机硬件信息')
-  }
-
-  function setSensorMode(mode: SensorAccessMode) {
-    sensorMode.value = mode
-    if (profile.value) {
-      seedVitals(profile.value)
-    }
-    showToast(mode === 'deep' ? '已切换至深度传感模式（PawnIO 模拟）' : '已切换至基础无驱动模式')
+    if (!loadError.value) showToast('已刷新整机硬件信息')
   }
 
   async function startBenchmark() {
@@ -143,10 +149,10 @@ export function useXSpec() {
     return provider.exportMarkdown(profile.value, benchmarkResult.value)
   }
 
-  onMounted(() => {
-    void loadScenario(scenarioId.value)
-    vitalsTimer = window.setInterval(() => {
-      if (!profile.value) return
+  async function pollVitals() {
+    if (!profile.value || vitalsInFlight) return
+    vitalsInFlight = true
+    try {
       tickCounter += 1
       if (stressRunning.value) {
         stressElapsed.value = Math.min(STRESS_DURATION_SEC, stressElapsed.value + 1)
@@ -155,13 +161,26 @@ export function useXSpec() {
           showToast('30 秒散热压测已完成')
         }
       }
-      const next = provider.sampleVitals(
-        profile.value,
-        sensorMode.value,
-        tickCounter,
-        stressRunning.value,
-      )
+      const next = provider.sampleVitalsAsync
+        ? await provider.sampleVitalsAsync(
+            profile.value,
+            sensorMode.value,
+            tickCounter,
+            stressRunning.value,
+          )
+        : provider.sampleVitals(profile.value, sensorMode.value, tickCounter, stressRunning.value)
       vitalsHistory.value = [...vitalsHistory.value.slice(-(MAX_HISTORY - 1)), next]
+    } catch {
+      // Keep UI responsive if a transient sensor sample fails
+    } finally {
+      vitalsInFlight = false
+    }
+  }
+
+  onMounted(() => {
+    void loadScenario(scenarioId.value)
+    vitalsTimer = window.setInterval(() => {
+      void pollVitals()
     }, 1000)
   })
 
@@ -173,10 +192,10 @@ export function useXSpec() {
   return {
     activeTab,
     scenarioId,
-    viewportPreset,
     sensorMode,
     scanning,
     profile,
+    loadError,
     benchmarkResult,
     benchmarkProgress,
     vitalsHistory,
@@ -186,7 +205,6 @@ export function useXSpec() {
     toastMessage,
     loadScenario,
     rescan,
-    setSensorMode,
     startBenchmark,
     startStressTest,
     stopStressTest,

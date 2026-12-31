@@ -24,6 +24,12 @@ export interface HardwareProvider {
     tick: number,
     isStressing: boolean,
   ): VitalsSample
+  sampleVitalsAsync?(
+    profile: HardwareProfile,
+    sensorMode: SensorAccessMode,
+    tick: number,
+    isStressing: boolean,
+  ): Promise<VitalsSample>
   evaluateStressSnapshot(
     profile: HardwareProfile,
     sensorMode: SensorAccessMode,

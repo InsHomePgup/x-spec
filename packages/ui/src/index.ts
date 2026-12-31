@@ -1,0 +1,5 @@
+export { default as XSpecWorkspace } from './XSpecWorkspace.vue'
+export { default as BrandLogo } from './components/brand/BrandLogo.vue'
+export { useTheme, type ThemeMode } from './composables/useTheme'
+export { useBrandPreset, BRAND_PRESETS, type BrandPreset, type BrandPresetId } from './composables/useBrandPreset'
+export { useXSpec, type AppTab, type ViewportPreset } from './composables/useXSpec'

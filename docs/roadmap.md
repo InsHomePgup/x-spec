@@ -9,11 +9,12 @@
 - [x] 实现 **X-Score v1** 公开跑分算法与一键战绩分享
 - [x] 确定强制管理员启动（`requireAdministrator`）策略并完成 Playwright 全视图 UI 验收
 
-## Phase 2 — Tauri v2 桌面端接入与 Layer 0 采集（进行中）
-- [ ] 将确认后的 UI 迁移/挂载至 `apps/desktop`
-- [ ] 实现 `TauriHardwareProvider` 与 `apps/desktop/src-tauri/src/collectors/`
-- [ ] 接入 CPU / GPU（DXGI）/ 内存（SMBIOS）/ 硬盘（SMART/NVMe）/ 显示器（EDID）/ 主板 / 电池 / 扩展与网卡
-- [ ] 在真实 Windows 台式机与笔记本上完成实测与容错打磨
+## Phase 2 — Tauri v2 桌面端接入与 Layer 0 采集（核心已完成）
+- [x] 抽离共享 `@x-spec/ui` 包，确保 `design/studio`（Mock）与 `apps/desktop`（原生）零分叉复用
+- [x] 实现 `TauriHardwareProvider` 与强制管理员启动清单（`requireAdministrator`）
+- [x] 生成官方多尺寸 Windows `.ico` / PNG 图标并完成 `apps/desktop/src-tauri/` 模块化采集器（CPU / DXGI GPU / SMBIOS 内存 / Storage SMART / 显示器 / 主板与 BIOS / 电池 / 扩展与网卡）
+- [x] 通过 Windows MSVC 构建验证（`x-spec.exe`，零警告、零 `unwrap`/`expect`/`panic!`）
+- [ ] 在真实 Windows 提权环境下完成首轮实机字段核验与细节打磨（含 unit test 提权运行）
 
 ## Phase 3 — 30 秒轻量快速跑分
 - [ ] 实现 CPU 单核/多核（`rayon`）、内存带宽/延迟、硬盘顺序与 4K 随机读写（临时文件 RAII 清理）

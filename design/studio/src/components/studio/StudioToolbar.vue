@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { MOCK_SCENARIOS, type MockScenarioId } from '@x-spec/contracts'
 import { Monitor, Moon, Sun } from 'lucide-vue-next'
-import type { ViewportPreset } from '../../composables/useXSpec'
-import type { ThemeMode } from '../../composables/useTheme'
+import type { ThemeMode, ViewportPreset } from '@x-spec/ui'
 
 defineProps<{
   scenarioId: MockScenarioId

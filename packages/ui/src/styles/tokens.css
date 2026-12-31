@@ -1,5 +1,6 @@
 @import "./fonts.css";
 @import "tailwindcss";
+@source "../";
 
 :root {
   --xs-canvas: #eef0f3;

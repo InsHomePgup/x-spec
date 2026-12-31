@@ -15,10 +15,12 @@
   },
   "scripts": {
     "dev:design": "pnpm --filter @x-spec/design-studio dev",
+    "dev:desktop": "pnpm --filter @x-spec/desktop dev",
     "build:design": "pnpm --filter @x-spec/design-studio build",
+    "build:desktop": "pnpm --filter @x-spec/desktop build",
     "preview:design": "pnpm --filter @x-spec/design-studio preview",
     "typecheck": "pnpm -r --if-present typecheck",
-    "build": "pnpm --filter @x-spec/contracts typecheck && pnpm --filter @x-spec/design-studio build",
+    "build": "pnpm --filter @x-spec/contracts typecheck && pnpm --filter @x-spec/ui typecheck && pnpm --filter @x-spec/design-studio build && pnpm --filter @x-spec/desktop build",
     "audit:ui": "node scripts/ui-audit.mjs",
     "release": "release-it",
     "release:dry": "release-it --dry-run"

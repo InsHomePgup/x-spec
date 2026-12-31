@@ -1,7 +1,7 @@
 [package]
 name = "x-spec"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 license = "MIT"
 description = "X-Spec (窗明几净) — Minimalist Windows hardware inspection & quick-benchmark tool for laptops and desktops."
 
@@ -9,6 +9,31 @@ description = "X-Spec (窗明几净) — Minimalist Windows hardware inspection 
 name = "x_spec_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
-# Phase 1 skeleton only — Tauri and Windows API crates will be enabled in Phase 2
-# after the UI design in design/studio/ is approved.
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
 [dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+sysinfo = "0.33"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[target.'cfg(windows)'.dependencies]
+wmi = "0.14"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

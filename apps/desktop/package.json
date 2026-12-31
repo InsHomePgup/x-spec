@@ -3,8 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "X-Spec (窗明几净) desktop application skeleton (Tauri v2 + Rust). Phase 2 implementation pending UI sign-off.",
+  "description": "X-Spec (窗明几净) desktop application (Tauri v2 + Rust).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit"
+  },
   "dependencies": {
-    "@x-spec/contracts": "workspace:*"
+    "@tauri-apps/api": "^2.5.0",
+    "@x-spec/contracts": "workspace:*",
+    "@x-spec/ui": "workspace:*",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@vitejs/plugin-vue": "^5.2.3",
+    "tailwindcss": "^4.1.4",
+    "typescript": "~6.0.2",
+    "vite": "^6.2.6",
+    "vue-tsc": "^3.4.4"
   }
 }

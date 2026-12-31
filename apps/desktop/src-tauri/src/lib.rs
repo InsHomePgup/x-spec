@@ -1,11 +1,22 @@
-//! X-Spec (窗明几净) Tauri v2 backend entry (Phase 1 skeleton).
-//!
-//! Planned Phase 2 modules (do not implement before UI sign-off per AGENTS.md):
-//! - `collectors`: Layer 0 no-driver Windows hardware collectors (laptop & desktop)
-//! - `benchmark`: 30-second lightweight CPU / memory / disk / GPU benchmarks
-//! - `sensors`: Optional NVML / signed PawnIO sensor backend (never WinRing0)
-//! - `commands`: Tauri IPC handlers backing `TauriHardwareProvider`
+pub mod collectors;
+pub mod commands;
+pub mod error;
+pub mod models;
+pub mod sensors;
+
+use sensors::VitalsMonitor;
 
 pub fn run() {
-    // Phase 2: initialize Tauri builder, state, and IPC handlers here.
+    let app = tauri::Builder::default()
+        .manage(VitalsMonitor::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::get_runtime_info,
+            commands::get_hardware_profile,
+            commands::sample_vitals,
+        ])
+        .build(tauri::generate_context!());
+
+    if let Ok(app) = app {
+        app.run(|_app_handle, _event| {});
+    }
 }
